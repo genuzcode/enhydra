@@ -7,7 +7,7 @@
   --accent-dark: #001C30;
   --text: #001C30;
   --text-muted: #176B87;
-  --radius: 6px;
+  --radius: 4px;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }

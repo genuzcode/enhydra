@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- menu.css vem antes para o :root desta página (radius 4px) prevalecer -->
+  <link rel="stylesheet" href="css/menu.css">
+  <link rel="stylesheet" href="css/style-instituicao.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Stack+Sans+Headline:wght@200..700&display=swap" rel="stylesheet">
+  <title>Instituição</title>
+
+  <script type="module">
+    import { sb } from './js/supabase.js'
+    // BACK-END AQUI FAVOR NAO MEXER OBG
+    // Depois de buscar no banco, chamar:
+    // window.mostrarInstituicao(nomeDaInstituicao, [{ id, nome, cargo, registro }])
+    // Definir as duas funções (lançar erro se falhar):
+    // window.salvarAdminNoBanco = async ({ nome, cargo, registro, login, senha }) => {
+    //   ... criar a conta no servidor e retornar { id }
+    // }
+    // window.excluirAdminNoBanco = async ({ id }) => { ... }
+    // A senha vai só para o serviço de autenticação: nunca gravar em tabela.
+  </script>
+</head>
+<body>
+
+  <!-- NAV BAR -->
+  <nav class="navbar">
+    <div class="navbar__esq">
+      <button type="button" class="navbar__menu" id="menuBotao" aria-label="Abrir menu" aria-expanded="false" aria-controls="menuLateral">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+
+    <a href="perfil.html" class="navbar__perfil" aria-label="Meu perfil">
+      <img id="navFoto" src="outras/foto-teste.jpg" alt="Foto do usuário">
+    </a>
+  </nav>
+
+  <!-- MENU LATERAL -->
+
+  <div class="menu-fundo" id="menuFundo"></div>
+
+  <aside class="menu-gaveta" id="menuLateral" aria-label="Menu principal">
+    <div class="menu-gaveta__topo">
+      <span class="menu-gaveta__titulo">Menu</span>
+      <button type="button" class="menu-gaveta__fechar" id="menuFechar" aria-label="Fechar menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <ul class="menu-gaveta__lista">
+      <li><a href="inicio.html" class="menu-gaveta__link">Início</a></li>
+      <li><a href="perfil.html" class="menu-gaveta__link">Meu perfil</a></li>
+      <li><a href="criar-evento.html" class="menu-gaveta__link">Criar evento</a></li>
+      <li><a href="eventos.html" class="menu-gaveta__link">Eventos</a></li>
+      <li><a href="instituicao.html" class="menu-gaveta__link menu-gaveta__link--ativo" aria-current="page">Instituição</a></li>
+      <li><a href="#" class="menu-gaveta__link">Configurações</a></li>
+    </ul>
+  </aside>
+
+  <script>
+    (function () {
+      var botao = document.getElementById("menuBotao");
+      var fundo = document.getElementById("menuFundo");
+      var gaveta = document.getElementById("menuLateral");
+      var fechar = document.getElementById("menuFechar");
+
+      function definir(aberto) {
+        gaveta.classList.toggle("aberto", aberto);
+        fundo.classList.toggle("aberto", aberto);
+        botao.setAttribute("aria-expanded", aberto);
+        document.body.style.overflow = aberto ? "hidden" : "";
+        if (aberto) fechar.focus(); else botao.focus();
+      }
+
+      botao.addEventListener("click", function () { definir(true); });
+      fechar.addEventListener("click", function () { definir(false); });
+      fundo.addEventListener("click", function () { definir(false); });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && gaveta.classList.contains("aberto")) definir(false);
+      });
+    })();
+  </script>
+
+  <main class="instituicao">
+
+    <h1 class="instituicao__nome" id="nomeInstituicao">Carregando...</h1>
+
+    <section class="admins" aria-labelledby="tituloAdmins">
+      <h2 id="tituloAdmins">Administradores</h2>
+
+      <div class="admins__rolagem">
+        <table class="admins__tabela" aria-labelledby="tituloAdmins">
+          <thead>
+            <tr>
+              <th scope="col">Nome</th>
+              <th scope="col">Cargo</th>
+              <th scope="col">Registro</th>
+              <td class="admins__excluir"></td>
+            </tr>
+          </thead>
+          <tbody id="listaAdmins" aria-live="polite"></tbody>
+        </table>
+      </div>
+
+      <div class="admins__acoes">
+        <button type="button" class="btn btn-primario" id="abrirAdmin">Adicionar administrador</button>
+      </div>
+    </section>
+
+    <!-- POP-UP: ADICIONAR ADMINISTRADOR -->
+    <dialog id="modalAdmin" aria-labelledby="tituloModalAdmin">
+      <form id="formAdmin">
+        <h2 id="tituloModalAdmin">Adicionar administrador</h2>
+
+        <label for="adminNome">Nome</label>
+        <input type="text" id="adminNome" required minlength="2" maxlength="80" placeholder=" " autocomplete="off">
+
+        <label for="adminCargo">Cargo</label>
+        <input type="text" id="adminCargo" required minlength="2" maxlength="40" placeholder=" " autocomplete="off">
+
+        <label for="adminRegistro">Registro</label>
+        <input type="text" id="adminRegistro" required maxlength="20" placeholder=" " autocomplete="off">
+
+        <label for="adminLogin">Login</label>
+        <input type="text" id="adminLogin" required minlength="3" maxlength="60" placeholder=" " autocomplete="off" autocapitalize="none" spellcheck="false">
+
+        <label for="adminSenha">Senha</label>
+        <input type="password" id="adminSenha" required minlength="8" maxlength="72" placeholder="Mínimo de 8 caracteres" autocomplete="new-password">
+
+        <div class="acoes">
+          <button type="button" class="btn btn-sec" id="cancelarAdmin">Cancelar</button>
+          <button type="submit" class="btn btn-primario" id="salvarAdmin">Adicionar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- POP-UP: CONFIRMAR EXCLUSÃO -->
+    <dialog id="modalExcluir" aria-labelledby="tituloExcluir" aria-describedby="textoExcluir">
+      <h2 id="tituloExcluir">Excluir administrador?</h2>
+      <p id="textoExcluir"></p>
+
+      <div class="acoes">
+        <button type="button" class="btn btn-sec" id="cancelarExcluir" autofocus>Cancelar</button>
+        <button type="button" class="btn btn-perigo" id="confirmarExcluir">Excluir</button>
+      </div>
+    </dialog>
+
+  </main>
+
+  <script src="js/utils.js"></script>
+  <script src="js/instituicao.js"></script>
+</body>
+</html>
