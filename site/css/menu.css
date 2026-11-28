@@ -8,27 +8,50 @@
   --text: #001C30;
   --text-muted: #176B87;
   --radius: 6px;
+  --altura-nav: 64px;
 }
 
-.menu-botao {
+/* ================= NAV BAR ================= */
+body { padding-top: var(--altura-nav); }
+
+.navbar {
   position: fixed;
-  top: 16px;
-  left: 16px;
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  background: #ffffff;
-  color: #1d1d26;
-  border: 1px solid #e2e2ea;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  cursor: pointer;
-  z-index: 900;
+  inset: 0 0 auto 0;
+  height: var(--altura-nav);
+  background: var(--card);
+  border-bottom: 1px solid var(--card-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  z-index: 20;
 }
-.menu-botao:hover { background: #ececfd; color: #4a4ae0; }
 
+.navbar__esq { display: flex; align-items: center; gap: 12px; }
+.navbar__marca { font-size: 1.2rem; font-weight: 700; }
+
+.navbar__menu {
+  display: block; /* sempre visível menu */
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: var(--radius);
+}
+.navbar__menu:hover { background: var(--bg-bottom); }
+.navbar__menu svg { display: block; }
+
+.navbar__perfil img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  border: 2px solid var(--card-border);
+}
+
+/* ================= MENU LATERAL (abre só no clique) ================= */
 .menu-fundo {
   position: fixed;
   inset: 0;
@@ -58,7 +81,6 @@
   font-family: "Stack Sans Headline", system-ui, sans-serif;
   overflow-y: auto;
 
-  /* fechado: fora da tela, à esquerda */
   transform: translateX(-100%);
   visibility: hidden;
   box-shadow: none;
@@ -70,11 +92,15 @@
   transform: translateX(0);
   visibility: visible;
   box-shadow: 8px 0 30px rgba(0, 0, 0, 0.18);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              visibility 0s,
+              box-shadow 0.3s;
 }
 
-/* quem prefere menos movimento não vê a animação */
+
 @media (prefers-reduced-motion: reduce) {
   .menu-gaveta,
+  .menu-gaveta.aberto,
   .menu-fundo { transition: none; }
 }
 
@@ -119,4 +145,4 @@
   text-decoration: none;
 }
 .menu-gaveta__link:hover { background: #f3f3f7; color: #1d1d26; }
-.menu-gaveta__link--ativo { background: #ececfd; color: #4a4ae0; font-weight: 600; }
+.menu-gaveta__link--ativo { background: var(--accent); color: var(--accent-dark); font-weight: 600; }

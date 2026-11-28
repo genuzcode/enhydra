@@ -16,11 +16,22 @@
 </script>
 <body>
 
+  <!-- NAV BAR -->
+  <nav class="navbar">
+    <div class="navbar__esq">
+      <button type="button" class="navbar__menu" id="menuBotao" aria-label="Abrir menu" aria-expanded="false" aria-controls="menuLateral">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <span class="navbar__marca">Instituição</span>
+    </div>
+
+    <a href="perfil.html" class="navbar__perfil" aria-label="Meu perfil">
+      <img id="navFoto" src="outras/foto-teste.jpg" alt="Foto do usuário">
+    </a>
+  </nav>
+
   <!-- MENU LATERAL -->
-  <button type="button" class="menu-botao" id="menuBotao" aria-label="Abrir menu" aria-expanded="false" aria-controls="menuLateral">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-         stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-  </button>
 
   <div class="menu-fundo" id="menuFundo"></div>
 
@@ -79,7 +90,7 @@
     </label>
 
     <label>Título
-      <input type="text" name="titulo" id="titulo" maxlength="80" required>
+      <input type="text" name="titulo" id="titulo" minlength="2" maxlength="80" required>
     </label>
 
     <label>Subtítulo

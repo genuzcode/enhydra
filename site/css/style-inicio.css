@@ -183,9 +183,10 @@ ul { list-style: none; }
 
   .sidebar {
     transform: translateX(-100%);
-    transition: transform 0.2s;
+    visibility: hidden;
+    transition: transform 0.2s, visibility 0.2s;
   }
-  .sidebar.aberto { transform: translateX(0); }
+  .sidebar.aberto { transform: translateX(0); visibility: visible; }
 
   .conteudo { margin-left: 0; padding: 24px 16px; }
 }

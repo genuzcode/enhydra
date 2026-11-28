@@ -1,4 +1,4 @@
- :root {
+  :root {
   --bg-top: #f2fdff;
   --bg-bottom: #e4fffd;
   --card: #fafeff;
@@ -10,9 +10,10 @@
   --radius: 6px;
 }
 
+*, *::before, *::after { box-sizing: border-box; }
+
 html, body {
   margin: 0;
-  height: 100%;
 }
 
 body {
@@ -21,9 +22,8 @@ body {
   color: var(--text);
   background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom)) fixed;
   display: flex;
-  justify-content: center; /* Centraliza na horizontal */
-  align-items: center;     /* Centraliza na vertical */
-  padding: 20px;
+  justify-content: center; 
+  align-items: center;     
 }
 
 .formulario_evento {
@@ -34,6 +34,7 @@ body {
   border-radius: 8px;
   box-shadow: 0px 0px 17px 5px rgba(173,207,212,0.37);
   padding: 24px;
+  margin: 20px 0; 
   width: 50%;
 }
 
@@ -104,8 +105,8 @@ textarea:focus {
 
 #form-evento .botao-upload-custom {
   grid-column: 1;
-  grid-row: 2 / span 2;      /* ocupa a mesma altura de título + subtítulo */
-  align-self: stretch;       /* estica até o fim da 2ª linha */
+  grid-row: 2 / span 2;     
+  align-self: stretch;       
   box-sizing: border-box;
   position: relative;
   overflow: hidden;
@@ -131,7 +132,7 @@ textarea:focus {
   background-color: #a2e0dc;
 }
 
-/* Prévia da capa: ocupa toda a área do botão de upload */
+
 #previaCapa {
   position: absolute;
   inset: 0;
@@ -189,7 +190,11 @@ button {
   cursor: pointer;
 }
 
-/* telas menores */
+#form-evento .input-upload-oculto:focus-visible + .botao-upload-custom {
+  outline: 2px solid #3e7f94;
+  outline-offset: 2px;
+}
+
 @media (max-width: 700px) {
   .formulario_evento { width: 100%; }
   #form-evento { grid-template-columns: 1fr; }

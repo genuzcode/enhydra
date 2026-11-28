@@ -28,7 +28,7 @@ body {
 /* ---------- CARTÃO DE PERFIL (cabeçalho) ---------- */
 .profile-header {
   position: relative;
-  margin-left: 80px;            /* espaço para o avatar sobrepor */
+  margin-left: 80px;            
   min-height: 180px;
   background: var(--card);
   border: 1px solid var(--card-border);
@@ -85,7 +85,7 @@ body {
 }
 .profile-header__edit:hover { color: var(--accent); }
 
-/* ---------- GRADE DE SEÇÕES ---------- */
+
 .grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -112,7 +112,7 @@ body {
 .field__label { font-size: 0.8rem; color: var(--text-muted); }
 .field__value { font-size: 1rem; margin-top: 2px; }
 
-/* telas menores: volta para uma coluna */
+
 @media (max-width: 800px) {
   .grid { grid-template-columns: 1fr; }
   .profile-header { margin-left: 56px; padding-left: 88px; }
@@ -240,7 +240,7 @@ dialog input[type=file] { min-width: 0; max-width: 100%; font-size: .85rem; }
   object-fit: cover;
   background: #c8d8dc;
 }
-/* capa do evento: retangular em vez de redonda */
+
 .foto-edicao img.capa-edicao {
   width: 96px;
   height: 64px;
@@ -262,5 +262,3 @@ dialog .btn {
 dialog .btn:hover { filter: brightness(.95); transform: translateY(-1px); }
 dialog .btn-primario { background: var(--accent); color: var(--accent-dark); }
 dialog .btn-sec      { background: #dcebee; color: var(--text); }
-
- 

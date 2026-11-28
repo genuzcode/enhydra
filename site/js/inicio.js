@@ -15,9 +15,28 @@ const perfil = lerJSON("perfilUsuario", {});
 if (perfil.foto) $("navFoto").src = perfil.foto;
 $("navFoto").addEventListener("error", () => { $("navFoto").src = FOTO_PADRAO; });
 
-$("alternarMenu").addEventListener("click", () => {
-  const aberto = $("menuLateral").classList.toggle("aberto");
+// a imagem pode ter falhado antes de o listener acima existir
+if ($("navFoto").complete && !$("navFoto").naturalWidth) $("navFoto").src = FOTO_PADRAO;
+
+function definirMenu(aberto) {
+  $("menuLateral").classList.toggle("aberto", aberto);
   $("alternarMenu").setAttribute("aria-expanded", aberto);
+  $("alternarMenu").setAttribute("aria-label", aberto ? "Fechar menu" : "Abrir menu");
+}
+
+$("alternarMenu").addEventListener("click", () => {
+  definirMenu(!$("menuLateral").classList.contains("aberto"));
+});
+
+// fecha ao clicar fora ou apertar Esc
+document.addEventListener("click", e => {
+  if (!$("menuLateral").contains(e.target) && !$("alternarMenu").contains(e.target)) definirMenu(false);
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && $("menuLateral").classList.contains("aberto")) {
+    definirMenu(false);
+    $("alternarMenu").focus();
+  }
 });
 
 /* ================= EVENTOS DO MÊS ================= */

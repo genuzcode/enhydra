@@ -3,6 +3,22 @@ const FOTO_PADRAO = "data:image/svg+xml;utf8," + encodeURIComponent(
 
 /* ================= PERFIL ================= */
 let fotoNova = null;
+let leituraFoto = 0; //
+
+
+function fecharAoClicarFora(dialogo) {
+  let comecouFora = false;
+  const fora = e => {
+    const r = dialogo.getBoundingClientRect();
+    return e.target === dialogo &&
+      (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
+  };
+  dialogo.addEventListener("pointerdown", e => { comecouFora = fora(e); });
+  dialogo.addEventListener("click", e => {
+    if (comecouFora && fora(e)) dialogo.close();
+    comecouFora = false;
+  });
+}
 
 let perfil = {
   cargo: "Coordenador",
@@ -15,6 +31,7 @@ function renderizarPerfil() {
   document.querySelectorAll(".verCargo").forEach(el => el.textContent = perfil.cargo);
   $("verEmail").textContent = perfil.email;
   $("verFoto").src = perfil.foto;
+  $("navFoto").src = perfil.foto;
 }
 
 $("verFoto").addEventListener("error", () => { $("verFoto").src = FOTO_PADRAO; });
@@ -26,24 +43,32 @@ $("abrir").addEventListener("click", () => {
   $("previaFoto").src = perfil.foto;
   $("foto").value = "";
   fotoNova = null;
+  leituraFoto++;
+  $("form").querySelector("[type=submit]").disabled = false;
   $("modal").showModal();
 });
 
 $("cancelar").addEventListener("click", () => $("modal").close());
 
-$("modal").addEventListener("click", e => {
-  if (e.target === $("modal")) $("modal").close(); // clique no fundo
-});
+fecharAoClicarFora($("modal"));
 
 $("foto").addEventListener("change", async e => {
   const arquivo = e.target.files[0];
   if (!arquivo) return;
+  const leitura = ++leituraFoto;
+  const salvar = $("form").querySelector("[type=submit]");
+  salvar.disabled = true;
   try {
-    fotoNova = await lerImagem(arquivo, 400);
+    const imagem = await lerImagem(arquivo, 400);
+    if (leitura !== leituraFoto) return;
+    fotoNova = imagem;
     $("previaFoto").src = fotoNova;
   } catch {
+    if (leitura !== leituraFoto) return;
     alert("Não foi possível ler a imagem selecionada.");
     e.target.value = "";
+  } finally {
+    if (leitura === leituraFoto) salvar.disabled = false;
   }
 });
 
@@ -54,6 +79,10 @@ $("form").addEventListener("submit", e => {
     email: $("email").value.trim(),
     foto: fotoNova || perfil.foto
   };
+  if (novo.cargo.length < 2) {
+    alert("Informe o cargo.");
+    return;
+  }
   if (!salvarJSON("perfilUsuario", novo)) {
     alert("Foto muito grande para salvar. Tente uma menor.");
     return;
@@ -67,6 +96,7 @@ $("form").addEventListener("submit", e => {
 let eventos = lerJSON("eventos", []);
 let eventoEditandoId = null;
 let capaNovaEvento = null;
+let leituraCapa = 0;
 
 function criarElemento(tag, classe, texto) {
   const el = document.createElement(tag);
@@ -112,6 +142,8 @@ function abrirEdicaoEvento(id) {
 
   eventoEditandoId = id;
   capaNovaEvento = null;
+  leituraCapa++;
+  $("formEvento").querySelector("[type=submit]").disabled = false;
 
   $("eventoTitulo").value = ev.titulo || "";
   $("eventoSubtitulo").value = ev.subtitulo || "";
@@ -135,21 +167,27 @@ function abrirEdicaoEvento(id) {
 $("eventoCapa").addEventListener("change", async e => {
   const arquivo = e.target.files[0];
   if (!arquivo) return;
+  const leitura = ++leituraCapa;
+  const salvar = $("formEvento").querySelector("[type=submit]");
+  salvar.disabled = true;
   try {
-    capaNovaEvento = await lerImagem(arquivo);
+    const imagem = await lerImagem(arquivo);
+    if (leitura !== leituraCapa) return;
+    capaNovaEvento = imagem;
     $("previaCapaEvento").src = capaNovaEvento;
     $("previaCapaEvento").hidden = false;
   } catch {
+    if (leitura !== leituraCapa) return;
     alert("Não foi possível ler a imagem selecionada.");
     e.target.value = "";
+  } finally {
+    if (leitura === leituraCapa) salvar.disabled = false;
   }
 });
 
 $("cancelarEvento").addEventListener("click", () => $("modalEvento").close());
 
-$("modalEvento").addEventListener("click", e => {
-  if (e.target === $("modalEvento")) $("modalEvento").close();
-});
+fecharAoClicarFora($("modalEvento"));
 
 $("formEvento").addEventListener("submit", e => {
   e.preventDefault();
@@ -165,6 +203,11 @@ $("formEvento").addEventListener("submit", e => {
     lembrete: $("eventoLembrete").value.trim(),
     capa: capaNovaEvento || eventos[indice].capa
   };
+
+  if (atualizado.titulo.length < 2 || !atualizado.descricao) {
+    alert("Preencha o título (mínimo de 2 caracteres) e a descrição.");
+    return;
+  }
 
   const copia = [...eventos];
   copia[indice] = atualizado;

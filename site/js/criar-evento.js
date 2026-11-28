@@ -1,19 +1,28 @@
 let capaBase64 = "";
+let leituraAtual = 0; // descarta leituras de imagem que ficaram antigas
 
 const form = $("form-evento");
 const previa = $("previaCapa");
+const botaoCriar = $("criar_evento");
 
 // Prévia da imagem de capa
 $("capa").addEventListener("change", async e => {
   const arquivo = e.target.files[0];
   if (!arquivo) return;
+  const leitura = ++leituraAtual;
+  botaoCriar.disabled = true; // evita salvar antes de a imagem ficar pronta
   try {
-    capaBase64 = await lerImagem(arquivo);
+    const imagem = await lerImagem(arquivo);
+    if (leitura !== leituraAtual) return;
+    capaBase64 = imagem;
     previa.src = capaBase64;
     previa.hidden = false;
   } catch {
+    if (leitura !== leituraAtual) return;
     alert("Não foi possível ler a imagem selecionada.");
     e.target.value = "";
+  } finally {
+    if (leitura === leituraAtual) botaoCriar.disabled = false;
   }
 });
 
@@ -33,6 +42,12 @@ form.addEventListener("submit", e => {
     criador: NOME_USUARIO
   };
 
+  // "required" aceita só espaços, então confere depois do trim
+  if (!evento.titulo || !evento.descricao) {
+    alert("Preencha o título e a descrição.");
+    return;
+  }
+
   const eventos = lerJSON("eventos", []);
   eventos.push(evento);
 
@@ -46,7 +61,9 @@ form.addEventListener("submit", e => {
 
 // Cancelar: limpa a prévia
 form.addEventListener("reset", () => {
+  leituraAtual++;
+  botaoCriar.disabled = false;
   capaBase64 = "";
   previa.hidden = true;
   previa.removeAttribute("src");
-});
+});2

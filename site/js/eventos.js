@@ -64,11 +64,16 @@ function ordenar(lista, criterio) {
   return copia;
 }
 
+// minúsculas e sem acentos: "reuniao" encontra "Reunião"
+function normalizar(texto) {
+  return (texto || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
 function renderizar() {
-  const termo = $("busca").value.trim().toLowerCase();
+  const termo = normalizar($("busca").value.trim());
   const filtrados = eventos.filter(ev =>
-    (ev.titulo || "").toLowerCase().includes(termo) ||
-    (ev.descricao || "").toLowerCase().includes(termo)
+    normalizar(ev.titulo).includes(termo) ||
+    normalizar(ev.descricao).includes(termo)
   );
   const lista = ordenar(filtrados, $("ordem").value);
 
@@ -76,6 +81,8 @@ function renderizar() {
   container.replaceChildren(...lista.map(criarCard));
 
   $("vazio").hidden = lista.length > 0;
+  // "Criar o primeiro evento" só faz sentido se não houver nenhum
+  $("vazio").querySelector("a").hidden = eventos.length > 0;
   $("contador").textContent =
     eventos.length === 0 ? "" :
     lista.length === eventos.length

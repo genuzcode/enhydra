@@ -1,4 +1,4 @@
-// Funções compartilhadas entre perfil.html e criar-evento.html
+// Funções compartilhadas entre as páginas
 const $ = id => document.getElementById(id);
 
 const NOME_USUARIO = "Thiago Rafael Fofolindo";
@@ -21,7 +21,6 @@ function salvarJSON(chave, valor) {
   }
 }
 
-// Lê uma imagem e reduz o tamanho para caber no localStorage
 function lerImagem(arquivo, max = 800) {
   return new Promise((resolve, reject) => {
     const leitor = new FileReader();
@@ -30,10 +29,11 @@ function lerImagem(arquivo, max = 800) {
       const img = new Image();
       img.onerror = reject;
       img.onload = () => {
+        if (!img.width || !img.height) return reject(new Error("Imagem sem dimensões"));
         const escala = Math.min(1, max / Math.max(img.width, img.height));
         const canvas = document.createElement("canvas");
-        canvas.width = Math.round(img.width * escala);
-        canvas.height = Math.round(img.height * escala);
+        canvas.width = Math.max(1, Math.round(img.width * escala));
+        canvas.height = Math.max(1, Math.round(img.height * escala));
         const ctx = canvas.getContext("2d");
         ctx.fillStyle = "#fff";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -51,4 +51,15 @@ function formatarDataHora(valor) {
   const d = new Date(valor);
   if (isNaN(d)) return valor;
   return d.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+}
+
+// Foto do usuário na nav bar 
+const navFoto = $("navFoto");
+if (navFoto && $("menuBotao")) {
+  const reserva = "data:image/svg+xml;utf8," + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#c8c8d4"/><circle cx="50" cy="38" r="18" fill="#fff"/><ellipse cx="50" cy="95" rx="32" ry="26" fill="#fff"/></svg>');
+  navFoto.addEventListener("error", () => { if (navFoto.src !== reserva) navFoto.src = reserva; });
+  const foto = lerJSON("perfilUsuario", {}).foto;
+  if (foto) navFoto.src = foto;
+  else if (navFoto.complete && !navFoto.naturalWidth) navFoto.src = reserva;
 }
