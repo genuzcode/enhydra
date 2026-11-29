@@ -63,3 +63,31 @@ if (navFoto && $("menuBotao")) {
   if (foto) navFoto.src = foto;
   else if (navFoto.complete && !navFoto.naturalWidth) navFoto.src = reserva;
 }
+
+/* ================= PREFERÊNCIAS (tela de Configurações) ================= */
+const PREFERENCIAS_PADRAO = {
+  ordem: "proximos",        // proximos | distantes | recentes
+  mostrarEncerrados: true,
+  lembreteHoras: 0          // 0 = desligado
+};
+
+function lerPreferencias() {
+  return { ...PREFERENCIAS_PADRAO, ...lerJSON("preferencias", {}) };
+}
+
+// estilo do aviso do Início, sem precisar mudar o CSS da página
+const estiloLembrete = document.createElement("style");
+estiloLembrete.textContent = `
+  /* aviso de eventos próximos no Início */
+  .lembrete-inicio {
+    margin-bottom: 20px;
+    padding: 14px 18px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius);
+    overflow-wrap: anywhere;
+  }
+  .lembrete-inicio ul { margin-top: 6px; list-style: none; }
+`;
+document.head.append(estiloLembrete);

@@ -108,4 +108,29 @@ function renderizar() {
   $("vazio").hidden = doMes.length > 0;
 }
 
+/* ================= AVISO DE EVENTOS PRÓXIMOS ================= */
+// olha todos os eventos, inclusive os do mês que vem
+function mostrarLembrete() {
+  const horas = Number(lerPreferencias().lembreteHoras);
+  if (!horas) return;
+
+  const agora = Date.now();
+  const proximos = eventos
+    .filter(ev => {
+      const falta = new Date(ev.inicio).getTime() - agora;
+      return falta > 0 && falta <= horas * 3600000;
+    })
+    .sort((a, b) => new Date(a.inicio) - new Date(b.inicio));
+  if (!proximos.length) return;
+
+  const aviso = criarElemento("section", "lembrete-inicio");
+  aviso.setAttribute("aria-label", "Eventos próximos");
+  const lista = criarElemento("ul");
+  lista.append(...proximos.map(ev =>
+    criarElemento("li", "", ev.titulo + " – " + formatarDataHora(ev.inicio))));
+  aviso.append(criarElemento("strong", "", "Eventos próximos"), lista);
+  $("agenda").before(aviso);
+}
+
 renderizar();
+mostrarLembrete();

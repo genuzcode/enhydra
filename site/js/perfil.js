@@ -75,6 +75,7 @@ $("foto").addEventListener("change", async e => {
 $("form").addEventListener("submit", e => {
   e.preventDefault();
   const novo = {
+    ...lerJSON("perfilUsuario", {}), // mantém os outros dados já salvos no perfil
     cargo: $("cargo").value.trim(),
     email: $("email").value.trim(),
     foto: fotoNova || perfil.foto

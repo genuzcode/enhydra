@@ -69,9 +69,18 @@ function normalizar(texto) {
   return (texto || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
 
+const preferencias = lerPreferencias();
+$("ordem").value = preferencias.ordem;
+
 function renderizar() {
+  // preferência "mostrar eventos encerrados"
+  const disponiveis = preferencias.mostrarEncerrados
+    ? eventos
+    : eventos.filter(ev => !eventoJaPassou(ev));
+  const ocultos = eventos.length - disponiveis.length;
+
   const termo = normalizar($("busca").value.trim());
-  const filtrados = eventos.filter(ev =>
+  const filtrados = disponiveis.filter(ev =>
     normalizar(ev.titulo).includes(termo) ||
     normalizar(ev.descricao).includes(termo)
   );
@@ -83,11 +92,13 @@ function renderizar() {
   $("vazio").hidden = lista.length > 0;
   // "Criar o primeiro evento" só faz sentido se não houver nenhum
   $("vazio").querySelector("a").hidden = eventos.length > 0;
-  $("contador").textContent =
+  const contagem =
     eventos.length === 0 ? "" :
-    lista.length === eventos.length
-      ? eventos.length + (eventos.length === 1 ? " evento cadastrado" : " eventos cadastrados")
-      : lista.length + " de " + eventos.length + " eventos";
+    lista.length === disponiveis.length
+      ? lista.length + (lista.length === 1 ? " evento" : " eventos") + (ocultos ? "" : lista.length === 1 ? " cadastrado" : " cadastrados")
+      : lista.length + " de " + disponiveis.length + " eventos";
+  $("contador").textContent = contagem +
+    (ocultos ? " · " + ocultos + (ocultos === 1 ? " encerrado oculto" : " encerrados ocultos") : "");
 }
 
 $("busca").addEventListener("input", renderizar);
