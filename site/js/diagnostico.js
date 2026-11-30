@@ -19,6 +19,8 @@ const testes = [
             para: 'anon', nome: `Ler a tabela "${tabela}" direto`, esperado: 'vazio ou erro',
             rodar: () => sb.from(tabela).select().limit(5), passa: bloqueadoOuVazio,
         })),
+    { para: 'anon', nome: 'Ler a coluna "rm" de membro', esperado: 'vazio ou erro',
+      rodar: () => sb.from('membro').select('rm').limit(5), passa: bloqueadoOuVazio },
     { para: 'anon', nome: 'Chamar criar_evento', esperado: 'permission denied',
       rodar: () => sb.rpc('criar_evento', { p_id_instituicao: 0, p_id_tipo: 0, p_nome: 'x', p_subtitulo: null, p_descricao: null,
                                             p_lembrete: null, p_inicio: AGORA, p_turmas: [] }),
@@ -41,8 +43,8 @@ const testes = [
       rodar: () => sb.rpc('perfil_por_codigo', { p_codigo: '__inexistente__', p_id_membro: -1 }), passa: semErro },
 
     // ---------------- COM LOGIN (valem para qualquer cargo) ----------------
-    { para: 'logado', nome: 'Ler a coluna "rm" de membro', esperado: 'permission denied',
-      rodar: () => sb.from('membro').select('rm').limit(1), passa: semPermissao },
+    { para: 'logado', nome: 'Ler a coluna "rm" de membro (visível a quem tem login)', esperado: 'funciona',
+      rodar: () => sb.from('membro').select('rm').limit(1), passa: semErro },
     { para: 'logado', nome: 'Ler colunas liberadas de membro', esperado: 'funciona',
       rodar: () => sb.from('membro').select('id_membro, id_instituicao, id_cargo').limit(5), passa: semErro },
     { para: 'logado', nome: 'Trocar o e-mail em "usuario"', esperado: 'permission denied',

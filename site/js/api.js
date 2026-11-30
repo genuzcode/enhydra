@@ -69,7 +69,6 @@ export const eventosDoMembro = (codigo, idMembro) =>
 // ---------------------------------------------------------------------
 
 // Escolas em que a pessoa logada é membro, com o cargo e o nível em cada uma.
-// IMPORTANTE: em "membro" sempre liste as colunas (select('*') falha por causa do RM).
 export async function meusVinculos() {
     const { data: { user } } = await sb.auth.getUser();
     const membros = await exec(
@@ -117,10 +116,10 @@ export async function listarTurmas(idInstituicao, ano = null) {
         .sort((a, b) => b.ano_letivo - a.ano_letivo || a.nome.localeCompare(b.nome, 'pt-BR'));
 }
 
-// Lista de usuários da escola (todos os membros veem). Não traz o RM.
+// Lista de usuários da escola (todos os membros veem, inclusive o RM).
 export async function listarMembros(idInstituicao) {
     const membros = await exec(
-        sb.from('membro').select('id_membro, id_usuario, id_cargo, id_turma').eq('id_instituicao', idInstituicao)
+        sb.from('membro').select('id_membro, id_usuario, id_cargo, id_turma, rm').eq('id_instituicao', idInstituicao)
     );
     if (!membros.length) return [];
 
@@ -146,9 +145,6 @@ export async function listarEventos(idInstituicao) {
         turmas: vinculos.filter((v) => v.id_evento === e.id_evento).map((v) => v.id_turma),
     }));
 }
-
-// Só administrativos: o RM não sai pela leitura direta.
-export const rmDoMembro = (idMembro) => exec(sb.rpc('rm_do_membro', { p_id_membro: idMembro }));
 
 // ---------------------------------------------------------------------
 // LOGADOS: eventos
@@ -201,7 +197,7 @@ export const adicionarMembro = ({ idInstituicao, email, nome, idCargo, idTurma =
         p_nome: nome,
         p_id_cargo: idCargo,
         p_id_turma: idTurma,
-        p_rm: rm,
+        p_rm: rm?.toString().trim() || null,   // RM em branco vira null (o RM é único por escola)
     }));
 
 export const removerMembro = (idMembro) => exec(sb.rpc('remover_membro', { p_id_membro: idMembro }));
@@ -211,7 +207,7 @@ export async function alterarMembro(idMembro, { idCargo, idTurma, rm }) {
     const campos = {};
     if (idCargo !== undefined) campos.id_cargo = idCargo;
     if (idTurma !== undefined) campos.id_turma = idTurma;
-    if (rm !== undefined) campos.rm = rm;
+    if (rm !== undefined) campos.rm = rm?.toString().trim() || null;
     const linhas = await exec(sb.from('membro').update(campos).eq('id_membro', idMembro).select('id_membro'));
     return exigirLinhas(linhas, 'Apenas administrativos podem alterar membros.');
 }
