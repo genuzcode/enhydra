@@ -3,16 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Início - ENHYDRA</title>
+    <title>ENHYDRA</title>
     <link rel="stylesheet" href="css/style-index.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Stack+Sans+Headline:wght@200..700&display=swap" rel="stylesheet">
+    <script type="module">
+        // Quem já está logado não precisa ver esta página: vai direto ao painel.
+        // (Só conveniência; a segurança de verdade está no banco.)
+        import { sb } from './js/supabase.js';
+
+        try {
+            const { data: { session } } = await sb.auth.getSession();
+            if (session) location.replace('painel.html');
+        } catch (e) {
+            console.error('[index] não foi possível checar a sessão', e); // segue como visitante
+        }
+    </script>
 </head>
-<script type="module">
-  import { sb } from './js/supabase.js'
-  // BACK-END AQUI FAVOR NAO MEXER OBG
-</script>
     <body>
 
     <!-- estrelas -->
