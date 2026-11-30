@@ -1,0 +1,14 @@
+# Cabeçalhos de segurança do Cloudflare Pages (este arquivo fica na RAIZ do site).
+#
+# A política de conteúdo (CSP) está em modo de TESTE (Report-Only): o navegador
+# só avisa no console (F12) o que seria bloqueado, sem quebrar nada. Navegue por
+# todas as páginas; se não aparecer nenhum aviso, troque o nome do cabeçalho para
+# "Content-Security-Policy" para passar a valer.
+# Se o seu CSS usa outra fonte externa, acrescente o endereço dela em style-src/font-src.
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; base-uri 'self'; form-action 'self'; frame-ancestors 'none'

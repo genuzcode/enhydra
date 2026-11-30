@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnóstico do banco - Enhydra</title>
+    <meta name="robots" content="noindex">
+    <style>
+        body { font-family: system-ui, sans-serif; margin: 24px; max-width: 1000px; }
+        table { border-collapse: collapse; width: 100%; margin-top: 12px; }
+        th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; font-size: 14px; vertical-align: top; }
+        tr.ok td:nth-child(3) { color: #15803d; font-weight: 600; }
+        tr.falha { background: #fee2e2; }
+        tr.falha td:nth-child(3) { color: #b91c1c; font-weight: 700; }
+        #resumo { font-size: 18px; font-weight: 600; margin: 12px 0; }
+        #resumo.ok { color: #15803d; }
+        #resumo.falha { color: #b91c1c; }
+        .aviso { background: #fef9c3; padding: 10px 12px; border-radius: 6px; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <h1>Diagnóstico do banco</h1>
+    <p class="aviso">
+        Página só para você, durante o desenvolvimento. <strong>Não publique este arquivo.</strong>
+        Os testes de leitura só provam algo se houver dados nas tabelas
+        (rode antes o <code>dados-iniciais.sql</code>).
+    </p>
+    <p><strong id="modo">Verificando...</strong> ·
+       <a href="login.html">Entrar</a> ·
+       <a href="#" id="sair">Sair</a></p>
+    <p id="resumo">Executando testes...</p>
+
+    <table>
+        <thead><tr><th>Teste</th><th>Esperado</th><th>Resultado</th><th>Detalhe</th></tr></thead>
+        <tbody id="resultados"></tbody>
+    </table>
+
+    <script type="module" src="js/diagnostico.js"></script>
+    <script type="module">
+        import { sair } from './js/guarda.js';
+        document.getElementById('sair').addEventListener('click', (e) => { e.preventDefault(); sair(); });
+    </script>
+</body>
+</html>
