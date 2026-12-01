@@ -1,69 +1,172 @@
-let capaBase64 = "";
-let leituraAtual = 0; // descarta leituras de imagem que ficaram antigas
+// Serve para CRIAR (criar-evento.html) e para EDITAR (criar-evento.html?id=123).
+import { carregarContexto } from './contexto.js';
+import {
+    listarTipos, listarTurmas, listarEventos, criarEvento, atualizarEvento,
+    trocarTurmasDoEvento, dataLocalParaISO,
+} from './api.js';
+import { criar } from './dom-seguro.js';
 
-const form = $("form-evento");
-const previa = $("previaCapa");
-const botaoCriar = $("criar_evento");
+const porId = (id) => document.getElementById(id);
+const form = porId('form-evento');
+const botaoCriar = porId('criar_evento');
+const mensagem = porId('mensagem');
 
-// Prévia da imagem de capa
-$("capa").addEventListener("change", async e => {
-  const arquivo = e.target.files[0];
-  if (!arquivo) return;
-  const leitura = ++leituraAtual;
-  botaoCriar.disabled = true; // evita salvar antes de a imagem ficar pronta
-  try {
-    const imagem = await lerImagem(arquivo);
-    if (leitura !== leituraAtual) return;
-    capaBase64 = imagem;
-    previa.src = capaBase64;
-    previa.hidden = false;
-  } catch {
-    if (leitura !== leituraAtual) return;
-    alert("Não foi possível ler a imagem selecionada.");
-    e.target.value = "";
-  } finally {
-    if (leitura === leituraAtual) botaoCriar.disabled = false;
-  }
-});
+// ?id=123 -> edição
+const idEdicao = (() => {
+    const n = Number(new URLSearchParams(location.search).get('id'));
+    return Number.isInteger(n) && n > 0 ? n : null;
+})();
 
-// Salvar evento
-form.addEventListener("submit", e => {
-  e.preventDefault();
+// Para onde ir depois de salvar. Criar volta ao painel; editar volta à lista de eventos.
+const DESTINO = idEdicao ? 'eventos.html' : 'painel.html';
 
-  const dados = new FormData(form);
-  const evento = {
-    id: Date.now().toString(),
-    titulo: dados.get("titulo").trim(),
-    subtitulo: dados.get("subtitulo").trim(),
-    inicio: dados.get("inicio"),
-    descricao: dados.get("descricao").trim(),
-    lembrete: dados.get("lembrete").trim(),
-    capa: capaBase64,
-    criador: NOME_USUARIO
-  };
+if (idEdicao) {
+    form.querySelector('h1').textContent = 'Editar evento';
+    botaoCriar.textContent = 'Salvar alterações';
+    document.title = 'Editar evento';
+}
 
-  // "required" aceita só espaços, então confere depois do trim
-  if (!evento.titulo || !evento.descricao) {
-    alert("Preencha o título e a descrição.");
-    return;
-  }
+function avisar(texto, tipo = '') {
+    mensagem.textContent = texto;            // textContent: nada digitado vira HTML
+    mensagem.className = `formulario__mensagem ${tipo}`;
+    mensagem.hidden = !texto;
+}
 
-  const eventos = lerJSON("eventos", []);
-  eventos.push(evento);
+// ISO (UTC) -> valor de <input type="datetime-local"> no horário do navegador
+function paraCampoData(iso) {
+    const d = new Date(iso);
+    const dois = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${dois(d.getMonth() + 1)}-${dois(d.getDate())}T${dois(d.getHours())}:${dois(d.getMinutes())}`;
+}
 
-  if (!salvarJSON("eventos", eventos)) {
-    alert("Não foi possível salvar: a imagem de capa é muito grande. Tente uma menor.");
-    return;
-  }
+function montarTipos(tipos) {
+    porId('tipo').append(
+        criar('option', { value: '', texto: 'Escolha...' }),
+        ...tipos.map((t) => criar('option', { value: String(t.id_tipo), texto: t.nome }))
+    );
+}
 
-  window.location.href = "eventos.html";
-});
+// "Toda a escola" marcado = evento sem turmas. Desmarcando, aparecem as turmas do ano.
+// Na edição, as turmas do evento aparecem marcadas (mesmo as de anos anteriores).
+function montarTurmas(turmas, idsDoEvento = []) {
+    const anoAtual = new Date().getFullYear();
+    let lista = turmas.filter((t) => t.ano_letivo === anoAtual || idsDoEvento.includes(t.id_turma));
+    if (!lista.length) lista = turmas;
+    if (!lista.length) { porId('blocoTurmas').hidden = true; return; }   // escola sem turmas cadastradas
 
-// Cancelar: limpa a prévia
-form.addEventListener("reset", () => {
-  leituraAtual++;
-  botaoCriar.disabled = false;
-  capaBase64 = "";
-  previa.hidden = true;
-  previa.removeAttribute("src");
-});2
+    const todas = porId('todaEscola');
+    const caixa = porId('listaTurmas');
+    caixa.replaceChildren(...lista.map((t) => criar('label', { classe: 'turma-opcao' },
+        criar('input', { type: 'checkbox', name: 'turma', value: String(t.id_turma) }),
+        criar('span', { texto: t.nome })
+    )));
+
+    if (idsDoEvento.length) {
+        todas.checked = false;
+        caixa.querySelectorAll('input[name="turma"]').forEach((i) => { i.checked = idsDoEvento.includes(Number(i.value)); });
+    }
+
+    const sincronizar = () => { caixa.hidden = todas.checked; };
+    todas.addEventListener('change', sincronizar);
+    if (!idEdicao) form.addEventListener('reset', () => setTimeout(sincronizar, 0));   // o reset acontece depois do evento
+    sincronizar();
+}
+
+function turmasEscolhidas() {
+    if (porId('todaEscola').checked) return [];
+    return [...form.querySelectorAll('input[name="turma"]:checked')].map((i) => Number(i.value));
+}
+
+// Impede o uso do formulário (evento inexistente ou sem permissão), deixando só o "Cancelar"
+function bloquear(texto) {
+    avisar(texto, 'erro');
+    [...form.elements].forEach((el) => { el.disabled = true; });
+    porId('cancelar').disabled = false;
+}
+
+async function iniciar(ctx) {
+    const [tipos, turmas, eventos] = await Promise.all([
+        listarTipos(),
+        listarTurmas(ctx.idInstituicao),
+        idEdicao ? listarEventos(ctx.idInstituicao) : Promise.resolve([]),
+    ]);
+
+    let evento = null;
+    if (idEdicao) {
+        evento = eventos.find((e) => Number(e.id_evento) === idEdicao) ?? null;
+        // (o banco também confere: criador ou administrativo)
+        if (!evento) return bloquear('Evento não encontrado nesta instituição.');
+        if (ctx.nivel !== 'administrativo' && evento.id_criador !== ctx.atual.id_membro) {
+            return bloquear('Você só pode editar os eventos que criou.');
+        }
+    }
+
+    montarTipos(tipos);
+    montarTurmas(turmas, evento?.turmas ?? []);
+
+    if (evento) {
+        const campos = form.elements;
+        campos['titulo'].value = evento.nome;
+        campos['subtitulo'].value = evento.subtitulo ?? '';
+        campos['tipo'].value = String(evento.id_tipo);
+        campos['inicio'].value = paraCampoData(evento.inicio);
+        campos['descricao'].value = evento.descricao ?? '';
+        campos['lembrete'].value = evento.lembrete ?? '';
+    }
+
+    form.addEventListener('reset', (e) => {
+        if (idEdicao) { e.preventDefault(); location.href = DESTINO; return; }   // "Cancelar" na edição = voltar
+        avisar('');
+    });
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        avisar('');
+
+        const dados = new FormData(form);
+        const nome = dados.get('titulo').trim();
+        const subtitulo = dados.get('subtitulo').trim();
+        const descricao = dados.get('descricao').trim();
+        const lembrete = dados.get('lembrete').trim();
+        const idTipo = Number(dados.get('tipo'));
+        const inicio = dados.get('inicio');
+        const idsTurmas = turmasEscolhidas();
+
+        // "required" aceita só espaços, então confere depois do trim
+        if (!nome || !descricao) return avisar('Preencha o título e a descrição.', 'erro');
+        if (!idTipo) return avisar('Escolha o tipo do evento.', 'erro');
+        if (!inicio) return avisar('Informe a data de início.', 'erro');
+        if (!porId('todaEscola').checked && idsTurmas.length === 0) {
+            return avisar('Escolha ao menos uma turma ou marque "Toda a escola".', 'erro');
+        }
+
+        botaoCriar.disabled = true;
+        try {
+            if (idEdicao) {
+                await atualizarEvento(idEdicao, {
+                    nome, subtitulo: subtitulo || null, descricao, lembrete: lembrete || null,
+                    id_tipo: idTipo, inicio: dataLocalParaISO(inicio),
+                });
+                await trocarTurmasDoEvento(idEdicao, ctx.idInstituicao, idsTurmas);
+                avisar('Alterações salvas!', 'ok');
+            } else {
+                await criarEvento({
+                    idInstituicao: ctx.idInstituicao, idTipo, nome, subtitulo, descricao, lembrete,
+                    inicio: dataLocalParaISO(inicio), turmas: idsTurmas,
+                });
+                avisar('Evento criado!', 'ok');
+            }
+            setTimeout(() => { location.href = DESTINO; }, 800);
+        } catch (erro) {
+            avisar(erro.message, 'erro');
+            botaoCriar.disabled = false;
+        }
+    });
+}
+
+try {
+    const ctx = await carregarContexto();   // sem escola: o aviso já aparece e retorna null
+    if (ctx) await iniciar(ctx);
+} catch (erro) {
+    avisar(erro.message, 'erro');
+}

@@ -31,15 +31,15 @@ function montarFoto(perfil) {
 function montarSeletor(vinculos, atual) {
     const nome = document.getElementById('escolaNome');
     const botao = document.getElementById('escolaBotao');
-    const seta = document.getElementById('escolaSeta');
     const lista = document.getElementById('escolaLista');
     if (!nome || !botao || !lista) return;
 
     nome.textContent = atual.instituicao?.nome ?? 'Instituição';
 
-    if (vinculos.length < 2) {            // uma escola só: sem dropdown
+    if (vinculos.length < 2) {            // uma escola só: a setinha continua, mas não abre nada
         botao.disabled = true;
-        if (seta) seta.hidden = true;
+        botao.removeAttribute('aria-haspopup');
+        botao.setAttribute('aria-label', 'Instituição atual');
         return;
     }
 
@@ -77,7 +77,6 @@ export async function carregarContexto() {
         if (nome) nome.textContent = 'Enhydra';
         const botao = document.getElementById('escolaBotao');
         if (botao) botao.disabled = true;
-        document.getElementById('escolaSeta')?.setAttribute('hidden', '');
         mostrarAvisoSemInstituicao();
         return null;
     }

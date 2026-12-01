@@ -1,13 +1,4 @@
 /* Calendário (FullCalendar), filtro por turma e avisos do painel */
-.filtro {
-  display: flex; align-items: center; gap: 8px;
-  margin-bottom: 12px; color: var(--text-muted); font-size: .9rem;
-}
-.filtro select {
-  font: inherit; padding: 6px 10px; color: var(--text);
-  background: #fff; border: 2px solid var(--card-border); border-radius: var(--radius);
-}
-.filtro[hidden] { display: none; }
 
 .calendario {
   background: var(--card); border: 1px solid var(--card-border);
@@ -37,3 +28,40 @@
 .aviso-inativa { background: #fef3c7; color: #92400e; }
 .erro-painel   { background: #fee2e2; color: #b91c1c; }
 .aviso-inativa[hidden], .erro-painel[hidden] { display: none; }
+
+/* ================= EVENTOS NO CALENDÁRIO: só bolinha + horário ================= */
+.calendario .fc-daygrid-dot-event .fc-event-title { display: none; }
+.calendario .fc-daygrid-dot-event .fc-event-time { font-weight: 600; margin-right: 0; }
+.calendario .fc-daygrid-dot-event { cursor: pointer; }
+.calendario .fc-daygrid-event-dot { border-color: var(--accent); }
+
+/* ================= LAYOUT: ocupa a página (calendário | lista) ================= */
+.conteudo { padding: 32px clamp(16px, 3vw, 40px); }
+.conteudo__miolo { max-width: none; }
+
+.painel__grade {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr);
+  gap: 24px;
+  align-items: start;
+}
+.painel__grade .calendario { margin-bottom: 0; }
+.painel__lista { min-width: 0; }
+
+/* telas grandes: o calendário acompanha a rolagem da lista */
+@media (min-width: 1001px) {
+  .painel__grade .calendario { position: sticky; top: calc(var(--altura-nav) + 16px); }
+}
+
+/* tablet e celular: uma coluna */
+@media (max-width: 1000px) {
+  .painel__grade { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 520px) {
+  .calendario { padding: 8px; }
+  .calendario .fc-toolbar { flex-wrap: wrap; gap: 8px; }
+  .calendario .fc-toolbar-title { font-size: 1rem; }
+  .calendario .fc-daygrid-dot-event .fc-event-time { display: none; }   /* só a bolinha */
+  .conteudo__topo h1 { font-size: 1.5rem; }
+}

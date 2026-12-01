@@ -5,15 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="css/style-eventos.css">
   <link rel="stylesheet" href="css/menu.css">
+  <link rel="stylesheet" href="css/escola.css">
+  <link rel="stylesheet" href="css/filtros-evento.css">
+  <link rel="stylesheet" href="css/eventos-extra.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Stack+Sans+Headline:wght@200..700&display=swap" rel="stylesheet">
   <title>Eventos</title>
 </head>
-<script type="module">
-  import { sb } from './js/supabase.js'
-  // BACK-END AQUI FAVOR NAO MEXER OBG
-</script>
 <body>
 
   <!-- NAV BAR -->
@@ -23,7 +22,14 @@
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
              stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
-      <span class="navbar__marca">Instituição</span>
+      <div class="escola">
+        <button type="button" class="escola__botao" id="escolaBotao" aria-haspopup="true" aria-expanded="false" aria-label="Trocar de instituição">
+          <span class="navbar__marca" id="escolaNome">Carregando...</span>
+          <svg class="escola__seta" id="escolaSeta" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="escola__lista" id="escolaLista" hidden></ul>
+      </div>
     </div>
 
     <a href="perfil.html" class="navbar__perfil" aria-label="Meu perfil">
@@ -92,12 +98,43 @@
     </header>
 
     <div class="filtros">
-      <input type="search" id="busca" placeholder="Buscar por título ou descrição" aria-label="Buscar eventos">
+      <input type="search" id="busca" placeholder="Buscar por título, subtítulo ou descrição" aria-label="Buscar eventos">
       <select id="ordem" aria-label="Ordenar eventos">
         <option value="proximos">Mais próximos primeiro</option>
         <option value="distantes">Mais distantes primeiro</option>
         <option value="recentes">Criados recentemente</option>
       </select>
+    </div>
+
+    <p class="erro-pagina" id="erroPagina" role="alert" hidden></p>
+
+    <div class="filtros-evento" id="filtro" hidden>
+      <label class="filtros-evento__campo">Tipo
+        <select id="filtroTipo"></select>
+      </label>
+
+      <div class="filtros-evento__campo filtro-turmas" id="filtroTurmasBloco" hidden>
+        <span class="filtros-evento__rotulo">Turmas</span>
+        <button type="button" class="filtro-turmas__botao" id="turmasBotao" aria-haspopup="true" aria-expanded="false">
+          <span id="turmasResumo">Todas as turmas</span>
+          <svg class="filtro-turmas__seta" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+
+        <div class="filtro-turmas__painel" id="turmasPainel" hidden>
+          <p class="filtro-turmas__titulo">Séries</p>
+          <div class="filtro-turmas__chips" id="atalhosSerie"></div>
+          <p class="filtro-turmas__titulo">Cursos</p>
+          <div class="filtro-turmas__chips" id="atalhosCurso"></div>
+          <p class="filtro-turmas__titulo">Turmas</p>
+          <div class="filtro-turmas__lista" id="turmasLista"></div>
+          <label class="turma-opcao filtro-turmas__escola">
+            <input type="checkbox" id="incluirEscola" checked>
+            <span>Incluir eventos da escola toda</span>
+          </label>
+          <button type="button" class="filtro-turmas__limpar" id="turmasLimpar">Limpar seleção</button>
+        </div>
+      </div>
     </div>
 
     <!-- Preenchido pelo eventos.js -->
@@ -111,6 +148,6 @@
   </main>
 
   <script src="js/utils.js"></script>
-  <script src="js/eventos.js"></script>
+  <script type="module" src="js/eventos.js"></script>
 </body>
 </html>

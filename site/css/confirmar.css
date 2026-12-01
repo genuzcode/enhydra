@@ -1,0 +1,24 @@
+.confirmar-fundo {
+  position: fixed; inset: 0; z-index: 2000;
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: rgba(0, 28, 48, 0.55);
+  font-family: "Stack Sans Headline", sans-serif;
+}
+.confirmar-caixa {
+  width: 100%; max-width: 420px; padding: 24px; text-align: center;
+  background: #fafeff; color: #001C30;
+  border: 1px solid #adcfd4; border-radius: 8px;
+  box-shadow: 0 0 17px 5px rgba(173, 207, 212, 0.37);
+}
+.confirmar-caixa h2 { margin: 0 0 10px; font-size: 1.25rem; }
+.confirmar-caixa p { margin: 0 0 20px; color: #176B87; line-height: 1.4; overflow-wrap: anywhere; }
+.confirmar-botoes { display: flex; justify-content: center; gap: 12px; }
+.confirmar-botoes button {
+  font: inherit; font-weight: 600; padding: 10px 18px; border: 0; border-radius: 6px; cursor: pointer;
+}
+.confirmar__cancelar { background: #adcfd4; color: #176B87; }
+.confirmar__cancelar:hover { background: #176B87; color: #adcfd4; }
+.confirmar__ok { background: #2fd1b8; color: #001C30; }
+.confirmar__ok:hover { background: #001C30; color: #2fd1b8; }
+.confirmar__ok--perigo { background: #dc2626; color: #fff; }
+.confirmar__ok--perigo:hover { background: #991b1b; color: #fff; }

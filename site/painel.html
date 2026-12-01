@@ -6,6 +6,7 @@
   <link rel="stylesheet" href="css/style-painel.css">
   <link rel="stylesheet" href="css/escola.css">
   <link rel="stylesheet" href="css/painel-calendario.css">
+  <link rel="stylesheet" href="css/filtros-evento.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Stack+Sans+Headline:wght@200..700&display=swap" rel="stylesheet">
@@ -68,20 +69,48 @@
           O calendário público desta instituição ainda não foi liberado. Os alunos só poderão vê-lo depois da conferência do cadastro.
         </p>
 
-        <div class="filtro" id="filtro" hidden>
-          <label for="filtroTurma">Turma:</label>
-          <select id="filtroTurma"></select>
+        <div class="filtros-evento" id="filtro" hidden>
+          <label class="filtros-evento__campo">Tipo
+            <select id="filtroTipo"></select>
+          </label>
+
+          <div class="filtros-evento__campo filtro-turmas" id="filtroTurmasBloco" hidden>
+            <span class="filtros-evento__rotulo">Turmas</span>
+            <button type="button" class="filtro-turmas__botao" id="turmasBotao" aria-haspopup="true" aria-expanded="false">
+              <span id="turmasResumo">Todas as turmas</span>
+              <svg class="filtro-turmas__seta" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+
+            <div class="filtro-turmas__painel" id="turmasPainel" hidden>
+              <p class="filtro-turmas__titulo">Séries</p>
+              <div class="filtro-turmas__chips" id="atalhosSerie"></div>
+              <p class="filtro-turmas__titulo">Cursos</p>
+              <div class="filtro-turmas__chips" id="atalhosCurso"></div>
+              <p class="filtro-turmas__titulo">Turmas</p>
+              <div class="filtro-turmas__lista" id="turmasLista"></div>
+              <label class="turma-opcao filtro-turmas__escola">
+                <input type="checkbox" id="incluirEscola" checked>
+                <span>Incluir eventos da escola toda</span>
+              </label>
+              <button type="button" class="filtro-turmas__limpar" id="turmasLimpar">Limpar seleção</button>
+            </div>
+          </div>
         </div>
 
-        <div class="calendario" id="calendario"></div>
+        <div class="painel__grade">
+          <div class="calendario" id="calendario"></div>
 
-        <!-- Preenchido pelo painel.js -->
-        <ul class="agenda" id="agenda" aria-live="polite"></ul>
+          <section class="painel__lista" aria-label="Lista de eventos do mês">
+            <!-- Preenchido pelo painel.js -->
+            <ul class="agenda" id="agenda" aria-live="polite"></ul>
 
-        <p class="vazio" id="vazio" hidden>
-          Nenhum evento neste mês.
-          <a href="criar-evento.html">Criar evento</a>
-        </p>
+            <p class="vazio" id="vazio" hidden>
+              Nenhum evento neste mês.
+              <a href="criar-evento.html">Criar evento</a>
+            </p>
+          </section>
+        </div>
 
       </div>
     </main>

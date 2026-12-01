@@ -1,0 +1,33 @@
+/* Acréscimos ao style-eventos.css (carregado depois dele). */
+
+.evento__tipo {
+  position: absolute; top: 10px; left: 10px;
+  padding: 4px 10px; border-radius: var(--radius);
+  background: var(--card); color: var(--text-muted);
+  border: 1px solid var(--card-border);
+  font-size: .75rem; font-weight: 700;
+}
+.evento__para { font-size: .85rem; color: var(--text-muted); overflow-wrap: anywhere; }
+
+.erro-pagina { margin-top: 24px; padding: 12px 16px; border-radius: var(--radius);
+  background: #fee2e2; color: #b91c1c; font-size: .9rem; }
+.erro-pagina[hidden] { display: none; }
+
+/* os filtros de tipo/turma ficam numa linha própria, abaixo da busca */
+.page .filtros-evento { margin-top: 12px; margin-bottom: 0; }
+
+/* ---------- Editar / apagar (canto superior direito da capa) ---------- */
+.evento__acoes { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; }
+.evento__acao {
+  width: 34px; height: 34px; display: grid; place-items: center; padding: 0;
+  background: var(--card); color: var(--text-muted);
+  border: 1px solid var(--card-border); border-radius: 50%;
+  cursor: pointer; text-decoration: none;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.evento__acao svg { width: 18px; height: 18px; display: block; }
+.evento__acao:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-dark); }
+.evento__acao--perigo:hover { background: #dc2626; border-color: #dc2626; color: #fff; }
+
+/* o selo "Encerrado" desce para o canto inferior, liberando o superior para os botões */
+.evento__selo { top: auto; bottom: 10px; right: 10px; }

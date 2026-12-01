@@ -1,0 +1,48 @@
+/* Filtros por tipo e turmas (painel e lista de eventos) */
+/* ================= FILTROS: tipo + turmas ================= */
+.filtros-evento { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end; margin-bottom: 16px; }
+.filtros-evento[hidden], .filtros-evento__campo[hidden] { display: none; }
+.filtros-evento__campo { display: flex; flex-direction: column; gap: 4px; position: relative;
+  color: var(--text-muted); font-size: .85rem; font-weight: 600; }
+.filtros-evento__rotulo { font-size: .85rem; font-weight: 600; }
+
+.filtros-evento select, .filtro-turmas__botao {
+  font: inherit; font-weight: 500; font-size: .95rem; color: var(--text);
+  background: #fff; border: 2px solid var(--card-border); border-radius: var(--radius);
+  padding: 8px 12px; min-width: 190px; cursor: pointer;
+}
+.filtro-turmas__botao { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; }
+.filtro-turmas__seta { width: 16px; height: 16px; color: var(--text-muted); transition: transform .2s; }
+.filtro-turmas__botao[aria-expanded="true"] .filtro-turmas__seta { transform: rotate(180deg); }
+
+.filtro-turmas__painel {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 15;
+  width: min(380px, 90vw); max-height: 70vh; overflow-y: auto;
+  background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(0, 28, 48, .12); padding: 14px;
+  color: var(--text); font-weight: 500;
+}
+.filtro-turmas__painel[hidden] { display: none; }
+.filtro-turmas__titulo { margin: 10px 0 6px; font-size: .75rem; font-weight: 600; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--text-muted); }
+.filtro-turmas__titulo:first-child { margin-top: 0; }
+.filtro-turmas__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.chip {
+  font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer;
+  padding: 5px 12px; border-radius: 999px;
+  background: #fff; color: var(--text-muted); border: 2px solid var(--card-border);
+}
+.chip:hover { border-color: var(--text-muted); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-dark); }
+
+.filtro-turmas__lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px 12px; }
+.turma-opcao { display: flex; align-items: center; gap: 8px; font-size: .9rem; cursor: pointer; }
+.turma-opcao input { accent-color: var(--accent); }
+.filtro-turmas__escola { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--card-border); }
+.filtro-turmas__limpar { margin-top: 12px; background: none; border: 0; padding: 0; font: inherit; font-size: .85rem;
+  color: var(--text-muted); text-decoration: underline; cursor: pointer; }
+
+@media (max-width: 520px) {
+  .filtros-evento__campo, .filtros-evento select, .filtro-turmas__botao { width: 100%; }
+}

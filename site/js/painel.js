@@ -1,6 +1,7 @@
 import { carregarContexto } from './contexto.js';
-import { listarEventos, listarTurmas, formatarDataHora } from './api.js';
+import { listarEventos, listarTurmas, listarTipos, formatarDataHora } from './api.js';
 import { criar } from './dom-seguro.js';
+import { montarFiltros } from './filtros.js';
 
 const porId = (id) => document.getElementById(id);
 
@@ -24,12 +25,12 @@ document.addEventListener('keydown', (e) => {
 /* ================= DADOS ================= */
 let eventos = [];              // eventos da escola atual (com .turmas = ids)
 let nomesTurma = new Map();    // id_turma -> "1º Química"
-let filtroTurma = null;        // null = todas
+let nomesTipo = new Map();      // id_tipo -> "Prova"
+let filtros = null;           // filtros por tipo e turmas (js/filtros.js)
 let mes = { ano: new Date().getFullYear(), mes: new Date().getMonth() };
 let calendario = null;
 
-const visiveis = () => eventos.filter((e) =>
-    filtroTurma == null || e.para_toda_escola || e.turmas.includes(filtroTurma));
+const visiveis = () => eventos.filter((e) => filtros?.passa(e) ?? true);
 
 /* ================= LISTA DO MÊS ================= */
 function setaSvg() {
@@ -64,6 +65,7 @@ function criarItem(e) {
 
     const detalhes = criar('div', { classe: 'item__detalhes', hidden: '' });
     if (e.subtitulo) detalhes.append(detalhe('Subtítulo', e.subtitulo));
+    detalhes.append(detalhe('Tipo', nomesTipo.get(e.id_tipo) ?? '—'));
     detalhes.append(detalhe('Para', paraQuem(e)));
     if (e.descricao) detalhes.append(detalhe('Descrição', e.descricao));
     if (e.lembrete) detalhes.append(detalhe('Lembrete', e.lembrete));
@@ -135,6 +137,7 @@ function montarCalendario() {
             mes = { ano: d.getFullYear(), mes: d.getMonth() };
             renderizarLista();
         },
+        eventDidMount: (info) => { info.el.title = info.event.title; },   // título inteiro ao passar o mouse
         eventClick: (info) => {                       // abre o evento na lista
             const item = porId(`evento-${info.event.id}`);
             if (!item) return;
@@ -145,39 +148,28 @@ function montarCalendario() {
     calendario.render();
 }
 
-/* ================= FILTRO POR TURMA ================= */
-function montarFiltro(turmas) {
-    const anoAtual = new Date().getFullYear();
-    let lista = turmas.filter((t) => t.ano_letivo === anoAtual);
-    if (!lista.length) lista = turmas;
-    if (!lista.length) return;
-
-    const select = porId('filtroTurma');
-    select.append(criar('option', { value: '', texto: 'Todas as turmas' }),
-        ...lista.map((t) => criar('option', { value: String(t.id_turma), texto: t.nome })));
-    porId('filtro').hidden = false;
-
-    select.addEventListener('change', () => {
-        filtroTurma = select.value ? Number(select.value) : null;
-        renderizarLista();
-        calendario?.refetchEvents();
-    });
+/* ================= FILTROS (tipo e turmas) ================= */
+function aplicarFiltros() {
+    renderizarLista();
+    calendario?.refetchEvents();
 }
 
 /* ================= INÍCIO ================= */
 try {
     const ctx = await carregarContexto();
     if (ctx) {
-        const [lista, turmas] = await Promise.all([
+        const [lista, turmas, tipos] = await Promise.all([
             listarEventos(ctx.idInstituicao),
             listarTurmas(ctx.idInstituicao),
+            listarTipos(),
         ]);
         eventos = lista;
+        nomesTipo = new Map(tipos.map((t) => [t.id_tipo, t.nome]));
         nomesTurma = new Map(turmas.map((t) => [t.id_turma, t.nome]));
 
         porId('avisoInativa').hidden = ctx.atual.instituicao?.ativo !== false || ctx.nivel !== 'administrativo';
 
-        montarFiltro(turmas);
+        filtros = montarFiltros({ tipos, turmas, nomesTurma, aoMudar: aplicarFiltros });
         montarCalendario();
         if (!calendario) renderizarLista();          // sem FullCalendar, o datesSet não roda
         mostrarLembrete();

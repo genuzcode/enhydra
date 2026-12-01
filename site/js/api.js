@@ -117,7 +117,7 @@ export async function listarTurmas(idInstituicao, ano = null) {
         .map((t) => {
             const serie = series.find((s) => s.id_serie === t.id_serie)?.nome ?? '?';
             const curso = cursos.find((c) => c.id_curso === t.id_curso)?.nome ?? '?';
-            return { ...t, nome: `${serie} ${curso}` };
+            return { ...t, serie, curso, nome: `${serie} ${curso}` };
         })
         .sort((a, b) => b.ano_letivo - a.ano_letivo || a.nome.localeCompare(b.nome, 'pt-BR'));
 }
@@ -176,13 +176,26 @@ export async function atualizarEvento(idEvento, campos) {
     return exigirLinhas(linhas, 'Você só pode editar os eventos que criou.');
 }
 
-// Troca as turmas do evento (apaga e recria; não é uma única operação atômica).
-export async function trocarTurmasDoEvento(idEvento, idInstituicao, turmas) {
-    await exec(sb.from('evento_turma').delete().eq('id_evento', idEvento));
-    if (turmas.length) {
+// Troca as turmas do evento por `novas` (lista de ids; vazia = escola toda).
+// Primeiro ADICIONA as que faltam e só depois REMOVE as que sobram: se algo falhar no meio,
+// o evento fica com turmas a mais, nunca com turmas a menos (sem turma = visível para a escola toda).
+export async function trocarTurmasDoEvento(idEvento, idInstituicao, novas) {
+    const linhas = await exec(sb.from('evento_turma').select('id_turma').eq('id_evento', idEvento));
+    const atuais = new Set(linhas.map((l) => l.id_turma));
+    const alvo = new Set(novas);
+    const adicionar = [...alvo].filter((id) => !atuais.has(id));
+    const remover = [...atuais].filter((id) => !alvo.has(id));
+
+    if (adicionar.length) {
         await exec(sb.from('evento_turma').insert(
-            turmas.map((id_turma) => ({ id_evento: idEvento, id_turma, id_instituicao: idInstituicao }))
+            adicionar.map((id_turma) => ({ id_evento: idEvento, id_turma, id_instituicao: idInstituicao }))
         ));
+    }
+    if (remover.length) {
+        const apagadas = await exec(
+            sb.from('evento_turma').delete().eq('id_evento', idEvento).in('id_turma', remover).select('id_turma')
+        );
+        if (apagadas.length < remover.length) throw new Error('Não foi possível atualizar as turmas do evento.');
     }
 }
 

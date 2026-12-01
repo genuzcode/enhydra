@@ -1,0 +1,57 @@
+/* Acréscimos ao style-criar-evento.css (carregado depois dele): tipo, turmas, mensagens. */
+
+/* Tipo e data na mesma linha */
+#form-evento label:has(#tipo) { grid-column: 1; }
+#form-evento label:has(input[name="inicio"]) { grid-column: 2; }
+
+#form-evento select {
+  width: 100%;
+  padding: 10px;
+  background: #fff;
+  color: var(--text);
+  border: 2px solid var(--card-border);
+  border-radius: var(--radius);
+  font: inherit;
+  outline: none;
+  transition: border-color .2s;
+}
+#form-evento select:focus { border-color: #3e7f94; }
+
+/* Para quem é o evento */
+#form-evento fieldset.turmas {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 14px 14px;
+  border: 2px solid var(--card-border);
+  border-radius: var(--radius);
+}
+#form-evento fieldset.turmas legend { padding: 0 6px; color: var(--text-muted); font-size: 14px; font-weight: 600; }
+.turmas__lista { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; }
+.turmas__lista[hidden] { display: none; }
+#form-evento .turma-opcao { flex-direction: row; align-items: center; gap: 8px; cursor: pointer; }
+#form-evento .turma-opcao input[type="checkbox"] { width: auto; padding: 0; accent-color: var(--accent); }
+
+/* Mensagens de sucesso/erro (no lugar do alert) */
+#form-evento .formulario__mensagem {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  font-size: 14px;
+  text-align: center;
+}
+#form-evento .formulario__mensagem[hidden] { display: none; }
+#form-evento .formulario__mensagem.ok   { background: #dcfce7; color: #166534; }
+#form-evento .formulario__mensagem.erro { background: #fee2e2; color: #b91c1c; }
+
+#criar_evento:disabled { opacity: .6; cursor: wait; }
+
+/* Capa ainda desativada */
+#form-evento .botao-upload-custom--desativado { cursor: not-allowed; opacity: .65; }
+#form-evento .botao-upload-custom--desativado:hover { background-color: var(--bg-bottom); }
+
+@media (max-width: 700px) {
+  #form-evento label:has(#tipo),
+  #form-evento label:has(input[name="inicio"]) { grid-column: 1; }
+}

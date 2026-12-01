@@ -5,15 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="css/style-criar-evento.css">
   <link rel="stylesheet" href="css/menu.css">
+  <link rel="stylesheet" href="css/escola.css">
+  <link rel="stylesheet" href="css/criar-evento-extra.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Stack+Sans+Headline:wght@200..700&display=swap" rel="stylesheet">
   <title>Criar Evento</title>
 </head>
-<script type="module">
-  import { sb } from './js/supabase.js'
-  // BACK-END AQUI FAVOR NAO MEXER OBG
-</script>
 <body>
 
   <!-- NAV BAR -->
@@ -23,7 +21,14 @@
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
              stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
-      <span class="navbar__marca">Instituição</span>
+      <div class="escola">
+        <button type="button" class="escola__botao" id="escolaBotao" aria-haspopup="true" aria-expanded="false" aria-label="Trocar de instituição">
+          <span class="navbar__marca" id="escolaNome">Carregando...</span>
+          <svg class="escola__seta" id="escolaSeta" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="escola__lista" id="escolaLista" hidden></ul>
+      </div>
     </div>
 
     <a href="perfil.html" class="navbar__perfil" aria-label="Meu perfil">
@@ -82,11 +87,11 @@
   <form id="form-evento">
     <h1>Criar evento</h1>
 
-    <input type="file" name="capa" accept="image/*" id="capa" class="input-upload-oculto">
+    <!-- Capa: o banco ainda não guarda imagens. Para ativar, tirar o "disabled" e a classe --desativado. -->
+    <input type="file" name="capa" accept="image/*" id="capa" class="input-upload-oculto" disabled>
 
-    <label for="capa" class="botao-upload-custom">
-      <img id="previaCapa" alt="Prévia da capa do evento" hidden>
-      <span>Selecionar imagem</span>
+    <label for="capa" class="botao-upload-custom botao-upload-custom--desativado" title="Em breve">
+      <span>Imagem de capa<br><small>(em breve)</small></span>
     </label>
 
     <label>Título
@@ -95,6 +100,10 @@
 
     <label>Subtítulo
       <textarea name="subtitulo" id="subtitulo" maxlength="50"></textarea>
+    </label>
+
+    <label>Tipo
+      <select name="tipo" id="tipo" required></select>
     </label>
 
     <label>Data de início
@@ -109,12 +118,22 @@
       <textarea name="lembrete" id="lembrete" maxlength="80"></textarea>
     </label>
 
+    <fieldset class="turmas" id="blocoTurmas">
+      <legend>Para quem é o evento?</legend>
+      <label class="turma-opcao">
+        <input type="checkbox" id="todaEscola" checked>
+        <span>Toda a escola</span>
+      </label>
+      <div class="turmas__lista" id="listaTurmas" hidden></div>
+    </fieldset>
+
+    <p class="formulario__mensagem" id="mensagem" role="status" hidden></p>
+
     <button type="submit" id="criar_evento">Criar evento</button>
     <button type="reset" id="cancelar">Cancelar</button>
   </form>
 </div>
 
-<script src="js/utils.js"></script>
-<script src="js/criar-evento.js"></script>
+<script type="module" src="js/criar-evento.js"></script>
 </body>
 </html>

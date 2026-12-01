@@ -30,3 +30,6 @@
 }
 .escola__opcao:hover { background: var(--bg-bottom); color: var(--text); }
 .escola__opcao[aria-selected="true"] { background: var(--accent); color: var(--accent-dark); font-weight: 600; }
+
+/* uma escola só: a setinha fica, mais apagada, e nada abre */
+.escola__botao:disabled .escola__seta { opacity: .45; }
