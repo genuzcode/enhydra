@@ -1,0 +1,24 @@
+.aviso-fundo {
+  position: fixed; inset: 0; z-index: 1000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+  background: rgba(0, 28, 48, 0.55);
+  font-family: "Stack Sans Headline", sans-serif;
+}
+.aviso-caixa {
+  background: #fafeff; color: #001C30;
+  border: 1px solid #adcfd4; border-radius: 8px;
+  box-shadow: 0 0 17px 5px rgba(173, 207, 212, 0.37);
+  padding: 24px; max-width: 440px; width: 100%; text-align: center;
+}
+.aviso-caixa h2 { margin: 0 0 12px; }
+.aviso-caixa p { margin: 0 0 20px; color: #176B87; line-height: 1.4; }
+.aviso-botoes { display: grid; gap: 10px; }
+.aviso-botoes button {
+  font-family: inherit; font-size: 16px; font-weight: 600;
+  padding: 10px 18px; border: none; border-radius: 6px; cursor: pointer;
+}
+.aviso-botoes .principal { background: #2fd1b8; color: #001C30; }
+.aviso-botoes .principal:hover { background: #001C30; color: #2fd1b8; transition: .2s; }
+.aviso-botoes .secundario { background: #adcfd4; color: #176B87; }
+.aviso-botoes .secundario:hover { background: #176B87; color: #adcfd4; transition: .2s; }

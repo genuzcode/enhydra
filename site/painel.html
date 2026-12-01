@@ -4,15 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="css/style-painel.css">
+  <link rel="stylesheet" href="css/escola.css">
+  <link rel="stylesheet" href="css/painel-calendario.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Stack+Sans+Headline:wght@200..700&display=swap" rel="stylesheet">
   <title>Início</title>
+  <!-- FullCalendar (versão fixa). Se o CDN falhar, a lista do mês continua funcionando. -->
+  <script defer src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/locales-all.global.min.js"></script>
 </head>
-<script type="module">
-  import { sb } from './js/supabase.js'
-  // BACK-END AQUI FAVOR NAO MEXER OBG
-</script>
 <body>
 
   <!-- NAV BAR -->
@@ -24,7 +25,14 @@
           <path d="M4 6h16M4 12h16M4 18h16"/>
         </svg>
       </button>
-      <span class="navbar__marca">Instituição</span>
+      <div class="escola">
+        <button type="button" class="escola__botao" id="escolaBotao" aria-haspopup="true" aria-expanded="false" aria-label="Trocar de instituição">
+          <span class="navbar__marca" id="escolaNome">Carregando...</span>
+          <svg class="escola__seta" id="escolaSeta" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="escola__lista" id="escolaLista" hidden></ul>
+      </div>
     </div>
 
     <a href="perfil.html" class="navbar__perfil" aria-label="Meu perfil">
@@ -55,7 +63,19 @@
           <p class="conteudo__mes" id="mesAtual"></p>
         </header>
 
-        <!-- Preenchido pelo inicio.js -->
+        <p class="erro-painel" id="erroPainel" role="alert" hidden></p>
+        <p class="aviso-inativa" id="avisoInativa" hidden>
+          O calendário público desta instituição ainda não foi liberado. Os alunos só poderão vê-lo depois da conferência do cadastro.
+        </p>
+
+        <div class="filtro" id="filtro" hidden>
+          <label for="filtroTurma">Turma:</label>
+          <select id="filtroTurma"></select>
+        </div>
+
+        <div class="calendario" id="calendario"></div>
+
+        <!-- Preenchido pelo painel.js -->
         <ul class="agenda" id="agenda" aria-live="polite"></ul>
 
         <p class="vazio" id="vazio" hidden>
@@ -69,6 +89,6 @@
   </div>
 
   <script src="js/utils.js"></script>
-  <script src="js/inicio.js"></script>
+  <script type="module" src="js/painel.js"></script>
 </body>
 </html>

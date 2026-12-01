@@ -3,14 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Entrar</title>
+    <title>Código da instituição - ENHYDRA</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%236366f1'/><text x='50' y='68' font-size='60' text-anchor='middle' fill='white' font-family='system-ui,sans-serif'>L</text></svg>">
     <link rel="stylesheet" href="css/style-aluno.css">
 </head>
-<script type="module">
-  import { sb } from './js/supabase.js'
-  // BACK-END AQUI FAVOR NAO MEXER OBG
-</script>
 <body>
     <div class="login-container">
         <div class="login-card">
@@ -21,9 +17,9 @@
             <form class="login-form" id="loginForm" novalidate>
                 <div class="form-group">
                     <div class="input-wrapper">
-                        <input type="text" id="text" name="text" placeholder=" " required autocomplete="email">
+                        <input type="text" id="codigo" name="codigo" placeholder=" " required autocomplete="off" maxlength="20">
                     </div>
-                    <span class="error-message" id="emailError"></span>
+                    <span class="error-message" id="codigoError"></span>
                 </div>
 
                 <button type="submit" class="btn-avancar">
@@ -36,7 +32,6 @@
         </div>
     </div>
 
-    <script src="js/form-utils.js"></script>
-    <script src="js/script-login.js"></script>
+    <script type="module" src="js/script-aluno.js"></script>
 </body>
 </html>

@@ -61,6 +61,12 @@ export async function perfilDoCodigo(codigo, idMembro) {
     return linhas[0] ?? null;
 }
 
+// Devolve { nome, codigo_instituicao } ou null (código inexistente ou escola inativa).
+export async function instituicaoDoCodigo(codigo) {
+    const linhas = await exec(sb.rpc('instituicao_por_codigo', { p_codigo: codigo.trim() }));
+    return linhas[0] ?? null;
+}
+
 export const eventosDoMembro = (codigo, idMembro) =>
     exec(sb.rpc('eventos_do_membro', { p_codigo: codigo.trim(), p_id_membro: idMembro }));
 

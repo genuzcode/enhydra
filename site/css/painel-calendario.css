@@ -1,0 +1,39 @@
+/* Calendário (FullCalendar), filtro por turma e avisos do painel */
+.filtro {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 12px; color: var(--text-muted); font-size: .9rem;
+}
+.filtro select {
+  font: inherit; padding: 6px 10px; color: var(--text);
+  background: #fff; border: 2px solid var(--card-border); border-radius: var(--radius);
+}
+.filtro[hidden] { display: none; }
+
+.calendario {
+  background: var(--card); border: 1px solid var(--card-border);
+  border-radius: var(--radius); padding: 16px; margin-bottom: 32px;
+
+  --fc-border-color: var(--card-border);
+  --fc-page-bg-color: transparent;
+  --fc-today-bg-color: rgba(47, 209, 184, .15);
+  --fc-button-bg-color: var(--accent);
+  --fc-button-border-color: var(--accent);
+  --fc-button-text-color: var(--accent-dark);
+  --fc-button-hover-bg-color: #1fb59e;
+  --fc-button-hover-border-color: #1fb59e;
+  --fc-button-active-bg-color: #1fb59e;
+  --fc-button-active-border-color: #1fb59e;
+  --fc-event-bg-color: var(--accent);
+  --fc-event-border-color: var(--accent);
+  --fc-event-text-color: var(--accent-dark);
+}
+.calendario[hidden] { display: none; }
+.calendario .fc-toolbar-title { font-size: 1.2rem; text-transform: capitalize; }
+.calendario a { color: inherit; }
+
+.aviso-inativa, .erro-painel {
+  margin-bottom: 20px; padding: 12px 16px; border-radius: var(--radius); font-size: .9rem;
+}
+.aviso-inativa { background: #fef3c7; color: #92400e; }
+.erro-painel   { background: #fee2e2; color: #b91c1c; }
+.aviso-inativa[hidden], .erro-painel[hidden] { display: none; }

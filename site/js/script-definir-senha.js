@@ -2,7 +2,7 @@ import { FormUtils } from './form-utils.js';
 import { sb } from './supabase.js';
 
 // Página para onde o usuário vai depois de salvar a senha. Ajuste se for outra.
-const DESTINO_APOS_SENHA = 'index.html';
+const DESTINO_APOS_SENHA = 'painel.html';
 
 function traduzirErroSenha(error) {
     if (error.code === 'same_password') {

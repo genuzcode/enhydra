@@ -2,7 +2,7 @@ import { FormUtils } from './form-utils.js';
 import { sb } from './supabase.js';
 
 // Página para onde o usuário vai depois de entrar. Ajuste se for outra.
-const DESTINO_APOS_LOGIN = 'index.html';
+const DESTINO_APOS_LOGIN = 'painel.html';
 
 function traduzirErroLogin(error) {
     if (error.code === 'invalid_credentials' || /invalid login credentials/i.test(error.message)) {

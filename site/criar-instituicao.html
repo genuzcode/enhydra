@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="css/menu.css">
+  <link rel="stylesheet" href="css/style-criar-instituicao.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Stack+Sans+Headline:wght@200..700&display=swap" rel="stylesheet">
+  <title>Cadastrar instituição - Enhydra</title>
+</head>
+<body>
+
+  <!-- NAV BAR (sem menu lateral: quem cadastra a primeira escola ainda não tem painel) -->
+  <nav class="navbar">
+    <div class="navbar__esq">
+      <span class="navbar__marca">Enhydra</span>
+    </div>
+    <button type="button" class="navbar__sair" id="sair">Sair</button>
+  </nav>
+
+<div class="formulario_instituicao">
+  <form id="form-instituicao" novalidate>
+    <h1>Cadastrar instituição</h1>
+    <p class="formulario__intro">
+      Você será o administrador desta instituição e poderá cadastrar os outros usuários depois.
+    </p>
+
+    <label>Seu nome
+      <input type="text" name="nomePessoa" id="nomePessoa" minlength="2" maxlength="120" autocomplete="name" required>
+      <span class="erro" id="nomePessoaErro"></span>
+    </label>
+
+    <label>Nome da instituição
+      <input type="text" name="nomeEscola" id="nomeEscola" minlength="2" maxlength="150" autocomplete="organization" required>
+      <span class="erro" id="nomeEscolaErro"></span>
+    </label>
+
+    <label>Código da instituição
+      <input type="text" name="codigo" id="codigo" maxlength="20" autocomplete="off" required>
+      <small>O código oficial da ETEC. É o que os alunos vão digitar para ver o calendário.</small>
+      <span class="erro" id="codigoErro"></span>
+    </label>
+
+    <p class="formulario__mensagem" id="mensagem" role="status" hidden></p>
+
+    <div class="formulario__botoes">
+      <button type="submit" id="criar_instituicao">Cadastrar</button>
+      <button type="button" id="cancelar">Cancelar</button>
+    </div>
+  </form>
+</div>
+
+<script type="module" src="js/script-criar-instituicao.js"></script>
+</body>
+</html>
