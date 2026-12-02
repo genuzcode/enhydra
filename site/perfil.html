@@ -5,15 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="css/style-perfil.css">
   <link rel="stylesheet" href="css/menu.css">
+  <link rel="stylesheet" href="css/escola.css">
+  <link rel="stylesheet" href="css/perfil-extra.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Stack+Sans+Headline:wght@200..700&display=swap" rel="stylesheet">
   <title>Perfil do usuário</title>
 </head>
-<script type="module">
-  import { sb } from './js/supabase.js'
-  // BACK-END AQUI FAVOR NAO MEXER OBG
-</script>
 <body>
 
   <!-- NAV BAR -->
@@ -23,10 +21,17 @@
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
              stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
-      <span class="navbar__marca">Instituição</span>
+      <div class="escola">
+        <button type="button" class="escola__botao" id="escolaBotao" aria-haspopup="true" aria-expanded="false" aria-label="Trocar de instituição">
+          <span class="navbar__marca" id="escolaNome">Carregando...</span>
+          <svg class="escola__seta" id="escolaSeta" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="escola__lista" id="escolaLista" hidden></ul>
+      </div>
     </div>
 
-    <a href="perfil.html" class="navbar__perfil" aria-label="Meu perfil">
+    <a href="perfil.html" class="navbar__perfil" id="navPerfil" aria-label="Meu perfil">
       <img id="navFoto" src="outras/foto-teste.jpg" alt="Foto do usuário">
     </a>
   </nav>
@@ -53,45 +58,22 @@
     </ul>
   </aside>
 
-  <script>
-    (function () {
-      var botao = document.getElementById("menuBotao");
-      var fundo = document.getElementById("menuFundo");
-      var gaveta = document.getElementById("menuLateral");
-      var fechar = document.getElementById("menuFechar");
-
-      function definir(aberto) {
-        gaveta.classList.toggle("aberto", aberto);
-        fundo.classList.toggle("aberto", aberto);
-        botao.setAttribute("aria-expanded", aberto);
-        document.body.style.overflow = aberto ? "hidden" : "";
-        if (aberto) fechar.focus(); else botao.focus();
-      }
-
-      botao.addEventListener("click", function () { definir(true); });
-      fechar.addEventListener("click", function () { definir(false); });
-      fundo.addEventListener("click", function () { definir(false); });
-      document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape" && gaveta.classList.contains("aberto")) definir(false);
-      });
-    })();
-  </script>
 
   <main class="page">
 
     <!-- PERFIL: LEITURA -->
     <header class="profile-header">
-      <span class="profile-header__tag">Nome Instituição</span>
+      <span class="profile-header__tag" id="verEscola">Carregando...</span>
 
       <div class="profile-header__avatar">
-        <img src="outras/foto-teste.jpg" id="verFoto" alt="Foto do usuário">
+        <img id="verFoto" alt="Foto do usuário">
       </div>
 
-      <p class="profile-header__role">Função no site</p>
-      <p class="profile-header__name">Nome</p>
-      <p class="profile-header__job verCargo">Função instituição</p>
+      <p class="profile-header__role" id="verNivel"></p>
+      <p class="profile-header__name" id="verNome"></p>
+      <p class="profile-header__job verCargo"></p>
 
-      <button class="profile-header__edit btn btn-primario" id="abrir" type="button" aria-label="Editar perfil">
+      <button class="profile-header__edit btn btn-primario" id="abrir" hidden type="button" aria-label="Editar perfil">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M11 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6"/>
@@ -106,11 +88,11 @@
         <h2>Dados pessoais</h2>
         <div class="field">
           <div class="field__label">Nome completo</div>
-          <div class="field__value">Thiago Rafael Fofolindo</div>
+          <div class="field__value" id="verNomeCompleto"></div>
         </div>
         <div class="field">
           <div class="field__label">E-mail</div>
-          <div class="field__value" id="verEmail">miserinha@gmail.com</div>
+          <div class="field__value" id="verEmail"></div>
         </div>
       </section>
 
@@ -118,23 +100,23 @@
         <h2>Dados institucionais</h2>
         <div class="field">
           <div class="field__label">Unidade</div>
-          <div class="field__value">Etec de Mauá</div>
+          <div class="field__value" id="verUnidade"></div>
         </div>
         <div class="field">
           <div class="field__label">Cargo / Função</div>
-          <div class="field__value verCargo">Coordenador</div>
+          <div class="field__value verCargo"></div>
         </div>
         <div class="field">
           <div class="field__label">Nível de acesso</div>
-          <div class="field__value">Administrador</div>
+          <div class="field__value" id="verNivel2"></div>
         </div>
-      </section>
-
-      <section class="section section--full">
-        <h2>Segurança</h2>
-        <div class="field">
-          <div class="field__label">Senha</div>
-          <div class="field__value">••••••••</div>
+        <div class="field" id="campoRm" hidden>
+          <div class="field__label">Registro (RM)</div>
+          <div class="field__value" id="verRm"></div>
+        </div>
+        <div class="field" id="campoTurma" hidden>
+          <div class="field__label">Turma</div>
+          <div class="field__value" id="verTurma"></div>
         </div>
       </section>
     </div>
@@ -146,14 +128,13 @@
 
         <div class="foto-edicao">
           <img id="previaFoto" alt="Prévia da foto">
-          <input type="file" id="foto" accept="image/*">
+          <input type="file" id="foto" accept="image/jpeg,image/png,image/webp">
         </div>
 
-        <label for="cargo">Cargo</label>
-        <input type="text" id="cargo" required minlength="2" maxlength="40" placeholder=" ">
+        <label for="nome">Nome</label>
+        <input type="text" id="nome" required minlength="2" maxlength="80" placeholder=" ">
 
-        <label for="email">E-mail</label>
-        <input type="email" id="email" required placeholder="exemplo@mail.com">
+        <p class="perfil-msg" id="msg" role="alert"></p>
 
         <div class="acoes">
           <button type="button" class="btn btn-sec" id="cancelar">Cancelar</button>
@@ -176,41 +157,8 @@
       <ul class="events__list" id="listaEventos"></ul>
     </details>
 
-    <!-- POP-UP: EDITAR EVENTO -->
-    <dialog id="modalEvento">
-      <form id="formEvento">
-        <h2>Editar evento</h2>
-
-        <div class="foto-edicao">
-          <img id="previaCapaEvento" class="capa-edicao" alt="Prévia da capa do evento" hidden>
-          <input type="file" id="eventoCapa" accept="image/*">
-        </div>
-
-        <label for="eventoTitulo">Título</label>
-        <input type="text" id="eventoTitulo" required minlength="2" maxlength="80">
-
-        <label for="eventoSubtitulo">Subtítulo</label>
-        <textarea id="eventoSubtitulo" maxlength="50"></textarea>
-
-        <label for="eventoInicio">Data de início</label>
-        <input type="datetime-local" id="eventoInicio" required>
-
-        <label for="eventoDescricao">Descrição</label>
-        <textarea id="eventoDescricao" maxlength="200" required></textarea>
-
-        <label for="eventoLembrete">Lembrete</label>
-        <textarea id="eventoLembrete" maxlength="80"></textarea>
-
-        <div class="acoes">
-          <button type="button" class="btn btn-sec" id="cancelarEvento">Cancelar</button>
-          <button type="submit" class="btn btn-primario">Salvar</button>
-        </div>
-      </form>
-    </dialog>
-
   </main>
 
-  <script src="js/utils.js"></script>
-  <script src="js/perfil.js"></script>
+  <script type="module" src="js/perfil.js"></script>
 </body>
 </html>

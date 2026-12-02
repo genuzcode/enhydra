@@ -6,23 +6,13 @@
   <!-- menu.css vem antes para o :root desta página (radius 4px) prevalecer -->
   <link rel="stylesheet" href="css/menu.css">
   <link rel="stylesheet" href="css/style-instituicao.css">
+  <link rel="stylesheet" href="css/escola.css">
+  <link rel="stylesheet" href="css/instituicao-extra.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Stack+Sans+Headline:wght@200..700&display=swap" rel="stylesheet">
   <title>Instituição</title>
 
-  <script type="module">
-    import { sb } from './js/supabase.js'
-    // BACK-END AQUI FAVOR NAO MEXER OBG
-    // Depois de buscar no banco, chamar:
-    // window.mostrarInstituicao(nomeDaInstituicao, [{ id, nome, cargo, registro }])
-    // Definir as duas funções (lançar erro se falhar):
-    // window.salvarAdminNoBanco = async ({ nome, cargo, registro, login, senha }) => {
-    //   ... criar a conta no servidor e retornar { id }
-    // }
-    // window.excluirAdminNoBanco = async ({ id }) => { ... }
-    // A senha vai só para o serviço de autenticação: nunca gravar em tabela.
-  </script>
 </head>
 <body>
 
@@ -33,6 +23,14 @@
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
              stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
+      <div class="escola">
+        <button type="button" class="escola__botao" id="escolaBotao" aria-haspopup="true" aria-expanded="false" aria-label="Trocar de instituição">
+          <span class="navbar__marca" id="escolaNome">Carregando...</span>
+          <svg class="escola__seta" id="escolaSeta" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="escola__lista" id="escolaLista" hidden></ul>
+      </div>
     </div>
 
     <a href="perfil.html" class="navbar__perfil" aria-label="Meu perfil">
@@ -90,59 +88,119 @@
 
     <h1 class="instituicao__nome" id="nomeInstituicao">Carregando...</h1>
 
-    <section class="admins" aria-labelledby="tituloAdmins">
-      <h2 id="tituloAdmins">Administradores</h2>
+    <p class="erro-pagina" id="erroPagina" role="alert" hidden></p>
+    <p class="aviso-pagina" id="avisoPagina" role="status" hidden></p>
+
+    <!-- USUÁRIOS -->
+    <section class="admins" id="secUsuarios" aria-labelledby="tituloUsuarios">
+      <h2 id="tituloUsuarios">Usuários</h2>
 
       <div class="admins__rolagem">
-        <table class="admins__tabela" aria-labelledby="tituloAdmins">
-          <thead>
-            <tr>
-              <th scope="col">Nome</th>
-              <th scope="col">Cargo</th>
-              <th scope="col">Registro</th>
-              <td class="admins__excluir"></td>
-            </tr>
-          </thead>
-          <tbody id="listaAdmins" aria-live="polite"></tbody>
+        <table class="admins__tabela" aria-labelledby="tituloUsuarios">
+          <thead><tr id="cabUsuarios"></tr></thead>
+          <tbody id="listaUsuarios" aria-live="polite"></tbody>
         </table>
       </div>
 
-      <div class="admins__acoes">
-        <button type="button" class="btn btn-primario" id="abrirAdmin">Adicionar administrador</button>
+      <div class="admins__acoes" id="acoesUsuarios" hidden>
+        <button type="button" class="btn btn-primario" id="abrirUsuario">Adicionar usuário</button>
       </div>
     </section>
 
-    <!-- POP-UP: ADICIONAR ADMINISTRADOR -->
-    <dialog id="modalAdmin" aria-labelledby="tituloModalAdmin">
-      <form id="formAdmin">
-        <h2 id="tituloModalAdmin">Adicionar administrador</h2>
+    <!-- CONVITES PENDENTES (só administrativos) -->
+    <section class="admins" id="secConvites" aria-labelledby="tituloConvites" hidden>
+      <h2 id="tituloConvites">Convites pendentes</h2>
+      <p class="admins__nota">Entram na instituição assim que a pessoa fizer o “primeiro acesso” com este e-mail.</p>
 
-        <label for="adminNome">Nome</label>
-        <input type="text" id="adminNome" required minlength="2" maxlength="80" placeholder=" " autocomplete="off">
+      <div class="admins__rolagem">
+        <table class="admins__tabela" aria-labelledby="tituloConvites">
+          <thead><tr id="cabConvites"></tr></thead>
+          <tbody id="listaConvites" aria-live="polite"></tbody>
+        </table>
+      </div>
+    </section>
 
-        <label for="adminCargo">Cargo</label>
-        <input type="text" id="adminCargo" required minlength="2" maxlength="40" placeholder=" " autocomplete="off">
+    <!-- TURMAS -->
+    <section class="admins" id="secTurmas" aria-labelledby="tituloTurmas">
+      <h2 id="tituloTurmas">Turmas</h2>
 
-        <label for="adminRegistro">Registro</label>
-        <input type="text" id="adminRegistro" required maxlength="20" placeholder=" " autocomplete="off">
+      <div class="admins__filtro">
+        <label for="filtroAno">Ano letivo</label>
+        <select id="filtroAno"></select>
+      </div>
 
-        <label for="adminLogin">Login</label>
-        <input type="text" id="adminLogin" required minlength="3" maxlength="60" placeholder=" " autocomplete="off" autocapitalize="none" spellcheck="false">
+      <div class="admins__rolagem">
+        <table class="admins__tabela" aria-labelledby="tituloTurmas">
+          <thead><tr id="cabTurmas"></tr></thead>
+          <tbody id="listaTurmas" aria-live="polite"></tbody>
+        </table>
+      </div>
 
-        <label for="adminSenha">Senha</label>
-        <input type="password" id="adminSenha" required minlength="8" maxlength="72" placeholder="Mínimo de 8 caracteres" autocomplete="new-password">
+      <div class="admins__acoes" id="acoesTurmas" hidden>
+        <button type="button" class="btn btn-primario" id="abrirTurma">Adicionar turma</button>
+      </div>
+    </section>
+
+    <!-- POP-UP: ADICIONAR / EDITAR USUÁRIO -->
+    <dialog id="modalUsuario" aria-labelledby="tituloModalUsuario">
+      <form id="formUsuario">
+        <h2 id="tituloModalUsuario">Adicionar usuário</h2>
+
+        <label for="usuNome">Nome</label>
+        <input type="text" id="usuNome" required minlength="2" maxlength="80" placeholder=" " autocomplete="off">
+
+        <label for="usuEmail">E-mail</label>
+        <input type="email" id="usuEmail" required maxlength="120" placeholder=" " autocomplete="off" autocapitalize="none" spellcheck="false">
+
+        <label for="usuCargo">Cargo</label>
+        <select id="usuCargo" required></select>
+
+        <label for="usuTurma">Turma (opcional)</label>
+        <select id="usuTurma"></select>
+
+        <label for="usuRm">Registro (RM)</label>
+        <input type="text" id="usuRm" maxlength="20" placeholder=" " autocomplete="off">
+
+        <p class="dialogo__aviso" id="usuAviso">
+          Confira o e-mail: se a pessoa ainda não tem conta, ela entra na instituição ao fazer o “primeiro acesso” com ele.
+        </p>
+        <p class="dialogo__erro" id="usuErro" role="alert" hidden></p>
 
         <div class="acoes">
-          <button type="button" class="btn btn-sec" id="cancelarAdmin">Cancelar</button>
-          <button type="submit" class="btn btn-primario" id="salvarAdmin">Adicionar</button>
+          <button type="button" class="btn btn-sec" id="cancelarUsuario">Cancelar</button>
+          <button type="submit" class="btn btn-primario" id="salvarUsuario">Adicionar</button>
         </div>
       </form>
     </dialog>
 
-    <!-- POP-UP: CONFIRMAR EXCLUSÃO -->
+    <!-- POP-UP: ADICIONAR TURMA -->
+    <dialog id="modalTurma" aria-labelledby="tituloModalTurma">
+      <form id="formTurma">
+        <h2 id="tituloModalTurma">Adicionar turma</h2>
+
+        <label for="turmaSerie">Série</label>
+        <select id="turmaSerie" required></select>
+
+        <label for="turmaCurso">Curso</label>
+        <select id="turmaCurso" required></select>
+
+        <label for="turmaAno">Ano letivo</label>
+        <input type="number" id="turmaAno" required min="2000" max="2100" placeholder=" ">
+
+        <p class="dialogo__erro" id="turmaErro" role="alert" hidden></p>
+
+        <div class="acoes">
+          <button type="button" class="btn btn-sec" id="cancelarTurma">Cancelar</button>
+          <button type="submit" class="btn btn-primario" id="salvarTurma">Adicionar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- POP-UP: CONFIRMAR EXCLUSÃO (usuário, convite ou turma) -->
     <dialog id="modalExcluir" aria-labelledby="tituloExcluir" aria-describedby="textoExcluir">
-      <h2 id="tituloExcluir">Excluir administrador?</h2>
+      <h2 id="tituloExcluir">Excluir?</h2>
       <p id="textoExcluir"></p>
+      <p class="dialogo__erro" id="erroExcluir" role="alert" hidden></p>
 
       <div class="acoes">
         <button type="button" class="btn btn-sec" id="cancelarExcluir" autofocus>Cancelar</button>
@@ -152,7 +210,6 @@
 
   </main>
 
-  <script src="js/utils.js"></script>
-  <script src="js/instituicao.js"></script>
+  <script type="module" src="js/instituicao.js"></script>
 </body>
 </html>

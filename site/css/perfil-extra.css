@@ -1,0 +1,7 @@
+[hidden] { display: none !important; }
+.perfil-msg { margin-top: 12px; font-size: .9rem; color: #c0392b; min-height: 1.2em; }
+.perfil-aviso { margin: 40px auto; max-width: 600px; text-align: center; color: var(--text-muted); }
+a.events__edit { display: inline-block; }
+.events__vazio { color: var(--text-muted); font-size: .95rem; }
+.profile-header__edit { display: inline-flex; }
+@media (max-width: 800px) { .page { padding: 40px 16px; } }

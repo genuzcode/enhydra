@@ -231,6 +231,37 @@ export async function alterarMembro(idMembro, { idCargo, idTurma, rm }) {
     return exigirLinhas(linhas, 'Apenas administrativos podem alterar membros.');
 }
 
+export const listarSeries = () => exec(sb.from('serie').select('id_serie, nome').order('nome'));
+export const listarCursos = () => exec(sb.from('curso').select('id_curso, nome').order('nome'));
+
+// Convites pendentes (só administrativos enxergam; o banco confere)
+export const listarConvites = (idInstituicao) =>
+    exec(sb.from('convite')
+        .select('id_convite, email, nome, id_cargo, id_turma, rm, created_at')
+        .eq('id_instituicao', idInstituicao)
+        .order('created_at', { ascending: false }));
+
+export async function cancelarConvite(idConvite) {
+    const linhas = await exec(sb.from('convite').delete().eq('id_convite', idConvite).select('id_convite'));
+    return exigirLinhas(linhas, 'Não foi possível cancelar o convite.');
+}
+
+// Quantos eventos estão ligados a uma turma (para avisar antes de apagá-la)
+export async function eventosDaTurma(idTurma) {
+    const { count, error } = await sb.from('evento_turma')
+        .select('id_evento', { count: 'exact', head: true }).eq('id_turma', idTurma);
+    if (error) {
+        console.error('[supabase]', error.code, error.message);
+        throw new Error(traduzirErro(error));
+    }
+    return count ?? 0;
+}
+
+export async function apagarTurma(idTurma) {
+    const linhas = await exec(sb.from('turma').delete().eq('id_turma', idTurma).select('id_turma'));
+    return exigirLinhas(linhas, 'Apenas administrativos podem apagar turmas.');
+}
+
 export const criarInstituicao = (nome, codigo) =>
     exec(sb.rpc('criar_instituicao', { p_nome: nome, p_codigo: codigo }));
 
@@ -252,4 +283,23 @@ export async function atualizarMeuPerfil({ nome, avatarUrl }) {
     if (avatarUrl !== undefined) campos.avatar_url = avatarUrl;
     const linhas = await exec(sb.from('usuario').update(campos).eq('id_usuario', user.id).select('id_usuario'));
     return exigirLinhas(linhas, 'Não foi possível salvar o perfil.');
+}
+
+// ---------------------------------------------------------------------
+// Foto de perfil (Supabase Storage, bucket "avatares")
+// Cada pessoa só mexe na própria pasta: avatares/<id_usuario>/avatar.jpg
+// Devolve a URL pública (com ?v= para o navegador não mostrar a foto antiga).
+// ---------------------------------------------------------------------
+export async function enviarAvatar(blob) {
+    const { data: { user } } = await sb.auth.getUser();
+    const caminho = `${user.id}/avatar.jpg`;
+    const { error } = await sb.storage.from('avatares').upload(caminho, blob, {
+        upsert: true, contentType: 'image/jpeg', cacheControl: '3600',
+    });
+    if (error) {
+        console.error('[storage]', error.message);
+        throw new Error('Não foi possível enviar a foto. Tente novamente.');
+    }
+    const { data } = sb.storage.from('avatares').getPublicUrl(caminho);
+    return `${data.publicUrl}?v=${Date.now()}`;
 }

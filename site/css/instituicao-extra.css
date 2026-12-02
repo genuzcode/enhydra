@@ -1,0 +1,53 @@
+/* Acréscimos ao style-instituicao.css (carregado depois dele). */
+
+/* nome da escola na barra azul: setinha visível no fundo escuro */
+.escola__seta { color: currentColor; }
+.escola__botao:hover:not(:disabled) { background: rgba(250, 254, 255, 0.15); }
+
+/* as três tabelas (usuários, convites, turmas) usam o mesmo estilo; larguras livres */
+.admins__tabela th:nth-child(n) { width: auto; }
+.admins__nota { margin: -12px 0 18px; color: var(--text-muted); font-size: .95rem; }
+
+/* coluna de ações com dois botões (editar + excluir) */
+.admins__botoes { display: flex; gap: 6px; }
+.admins--editavel .admins__tabela td.admins__excluir,
+.admins--editavel .admins__tabela td.admins__excluir:hover { width: 74px; }
+.admins--editavel .admins__rolagem { padding-left: 74px; }
+.admins--editavel .admins__acoes { padding-left: 74px; padding-right: 74px; }
+.admins--leitura .admins__rolagem,
+.admins--leitura .admins__acoes { padding-left: 0; padding-right: 0; }
+.admins__x--editar:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-dark); }
+
+/* filtro de ano das turmas */
+.admins__filtro { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-bottom: 12px;
+  color: var(--text-muted); font-size: .9rem; font-weight: 600; }
+.admins--editavel .admins__filtro { padding-right: 74px; }
+.admins__filtro select { padding: 6px 10px; background: #fff; color: var(--text);
+  border: 2px solid var(--card-border); border-radius: var(--radius); font: inherit; font-weight: 500; }
+
+/* mensagens */
+.erro-pagina, .aviso-pagina { margin: 24px auto 0; max-width: 960px; padding: 12px 16px;
+  border-radius: var(--radius); font-size: .95rem; text-align: left; }
+.erro-pagina { background: #fee2e2; color: #b91c1c; }
+.aviso-pagina { background: #dcfce7; color: #166534; }
+.erro-pagina[hidden], .aviso-pagina[hidden], .dialogo__erro[hidden] { display: none; }
+
+/* pop-ups */
+dialog select { width: 100%; padding: 10px; background: #fff; color: var(--text);
+  border: 2px solid var(--card-border); border-radius: var(--radius); font: inherit; outline: none; }
+dialog select:focus { border-color: var(--accent); }
+dialog input:disabled { background: var(--bg-bottom); color: var(--text-muted); }
+.dialogo__aviso { margin-top: 14px; font-size: .85rem; color: var(--text-muted); line-height: 1.4; }
+.dialogo__erro { margin-top: 14px; padding: 8px 10px; border-radius: var(--radius);
+  background: #fee2e2; color: #b91c1c; font-size: .9rem; }
+
+@media (max-width: 600px) {
+  .admins--editavel .admins__tabela td.admins__excluir,
+  .admins--editavel .admins__tabela td.admins__excluir:hover { width: 66px; }
+  .admins--editavel .admins__rolagem,
+  .admins--editavel .admins__acoes,
+  .admins--editavel .admins__filtro { padding-left: 0; padding-right: 0; }
+}
+
+/* o display:flex de .admins__acoes (style-instituicao) vencia o atributo hidden */
+.admins__acoes[hidden], .admins__filtro[hidden] { display: none; }
