@@ -92,6 +92,9 @@ nav {
     font-size: 25px;
     margin-top: 35px;
     margin-bottom: 5;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
 }
 
 h6{
