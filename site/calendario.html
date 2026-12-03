@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="css/style-painel.css">
+  <link rel="stylesheet" href="css/escola.css">
+  <link rel="stylesheet" href="css/painel-calendario.css">
+  <link rel="stylesheet" href="css/filtros-evento.css">
+  <link rel="stylesheet" href="css/calendario-aluno.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Stack+Sans+Headline:wght@200..700&display=swap" rel="stylesheet">
+  <title>Calendário</title>
+  <!-- FullCalendar (versão fixa). Se o CDN falhar, a lista do mês continua funcionando. -->
+  <script defer src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/locales-all.global.min.js"></script>
+</head>
+<body>
+
+  <!-- NAV BAR -->
+  <nav class="navbar">
+    <div class="navbar__esq">
+      <button class="navbar__menu" id="alternarMenu" type="button" aria-label="Abrir menu" aria-expanded="false">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+      <span class="navbar__marca" id="escolaNome">Carregando...</span>
+    </div>
+
+    <a href="login.html" class="navbar__entrar">Entrar</a>
+  </nav>
+
+  <div class="layout">
+
+    <!-- MENU LATERAL -->
+    <aside class="sidebar" id="menuLateral">
+      <ul class="sidebar__lista">
+        <li><a href="calendario.html" class="sidebar__link sidebar__link--ativo" id="linkInicio">Início</a></li>
+        <li><a href="eventos-aluno.html" class="sidebar__link" id="linkEventos">Eventos</a></li>
+      </ul>
+    </aside>
+
+    <!-- CONTEÚDO -->
+    <main class="conteudo">
+      <div class="conteudo__miolo">
+
+        <header class="conteudo__topo">
+          <h1>Calendário</h1>
+          <p class="conteudo__mes" id="mesAtual"></p>
+        </header>
+
+        <p class="erro-painel" id="erroPainel" role="alert" hidden></p>
+
+        <div class="filtros-evento" id="filtro" hidden>
+          <label class="filtros-evento__campo">Tipo
+            <select id="filtroTipo"></select>
+          </label>
+          <label class="filtros-evento__campo">Minha turma
+            <select id="filtroTurma"></select>
+          </label>
+        </div>
+
+        <div class="painel__grade">
+          <div class="calendario" id="calendario"></div>
+
+          <section class="painel__lista" aria-label="Lista de eventos do mês">
+            <!-- Preenchido pelo painel.js -->
+            <ul class="agenda" id="agenda" aria-live="polite"></ul>
+
+            <p class="vazio" id="vazio" hidden>
+              Nenhum evento neste mês.
+            </p>
+          </section>
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+  <script src="js/utils.js"></script>
+  <script type="module" src="js/calendario.js"></script>
+</body>
+</html>

@@ -87,12 +87,14 @@
   <form id="form-evento">
     <h1>Criar evento</h1>
 
-    <!-- Capa: o banco ainda não guarda imagens. Para ativar, tirar o "disabled" e a classe --desativado. -->
-    <input type="file" name="capa" accept="image/*" id="capa" class="input-upload-oculto" disabled>
+    <!-- Capa: JPEG, PNG ou WebP (reduzida no navegador antes de enviar) -->
+    <input type="file" name="capa" accept="image/jpeg,image/png,image/webp" id="capa" class="input-upload-oculto">
 
-    <label for="capa" class="botao-upload-custom botao-upload-custom--desativado" title="Em breve">
-      <span>Imagem de capa<br><small>(em breve)</small></span>
+    <img id="capaPrevia" class="capa-previa" alt="Prévia da capa" hidden>
+    <label for="capa" class="botao-upload-custom" id="capaRotulo">
+      <span>Imagem de capa<br><small>(opcional)</small></span>
     </label>
+    <button type="button" class="capa-remover" id="capaRemover" hidden>Remover imagem</button>
 
     <label>Título
       <input type="text" name="titulo" id="titulo" minlength="2" maxlength="80" required>

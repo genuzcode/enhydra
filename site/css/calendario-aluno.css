@@ -1,0 +1,10 @@
+/* Calendário do aluno (sem login) */
+.navbar__entrar {
+  color: var(--text); font-weight: 600; text-decoration: none;
+  padding: 6px 14px; border: 2px solid var(--card-border); border-radius: var(--radius);
+}
+.navbar__entrar:hover { background: rgba(47, 209, 184, .15); border-color: var(--accent); }
+.item__capa { width: 100%; max-height: 180px; object-fit: cover; border-radius: var(--radius); margin-bottom: 8px; }
+.detalhe__texto a { color: var(--text-muted); font-weight: 600; }
+.erro-painel a { color: inherit; font-weight: 600; }
+.nota-turma { margin: -4px 0 12px; color: var(--text-muted); font-size: .85rem; }

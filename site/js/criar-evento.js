@@ -2,9 +2,10 @@
 import { carregarContexto } from './contexto.js';
 import {
     listarTipos, listarTurmas, listarEventos, criarEvento, atualizarEvento,
-    trocarTurmasDoEvento, dataLocalParaISO,
+    trocarTurmasDoEvento, dataLocalParaISO, enviarCapa, apagarCapa,
 } from './api.js';
-import { criar } from './dom-seguro.js';
+import { criar, urlSegura } from './dom-seguro.js';
+import { lerImagemComoBlob } from './imagem.js';
 
 const porId = (id) => document.getElementById(id);
 const form = porId('form-evento');
@@ -114,9 +115,42 @@ async function iniciar(ctx) {
         campos['lembrete'].value = evento.lembrete ?? '';
     }
 
+    // ----- capa -----
+    let capaBlob = null;                          // imagem nova escolhida
+    let capaRemovida = false;                     // pediu para tirar a capa atual
+    const capaAtual = evento?.capa_url ?? null;
+    const previa = porId('capaPrevia'), remover = porId('capaRemover'), rotulo = porId('capaRotulo');
+    const mostrarCapa = (url) => {
+        const ok = url && urlSegura(url);
+        previa.hidden = !ok; remover.hidden = !ok;
+        if (ok) previa.src = ok; else previa.removeAttribute('src');
+        rotulo.querySelector('span').childNodes[0].textContent = ok ? 'Trocar imagem de capa' : 'Imagem de capa';
+    };
+    mostrarCapa(capaAtual);
+    porId('capa').addEventListener('change', async (ev) => {
+        const arquivo = ev.target.files[0];
+        if (!arquivo) return;
+        try {
+            capaBlob = await lerImagemComoBlob(arquivo, 1200);
+            capaRemovida = false;
+            if (previa.dataset.url) URL.revokeObjectURL(previa.dataset.url);
+            previa.dataset.url = URL.createObjectURL(capaBlob);
+            previa.src = previa.dataset.url; previa.hidden = false; remover.hidden = false;
+            rotulo.querySelector('span').childNodes[0].textContent = 'Trocar imagem de capa';
+            avisar('');
+        } catch (erro) {
+            ev.target.value = ''; avisar(erro.message, 'erro');
+        }
+    });
+    remover.addEventListener('click', () => {
+        capaBlob = null; capaRemovida = true; porId('capa').value = '';
+        mostrarCapa(null);
+    });
+
     form.addEventListener('reset', (e) => {
         if (idEdicao) { e.preventDefault(); location.href = DESTINO; return; }   // "Cancelar" na edição = voltar
         avisar('');
+        capaBlob = null; capaRemovida = false; mostrarCapa(null);
     });
 
     form.addEventListener('submit', async (e) => {
@@ -148,13 +182,29 @@ async function iniciar(ctx) {
                     id_tipo: idTipo, inicio: dataLocalParaISO(inicio),
                 });
                 await trocarTurmasDoEvento(idEdicao, ctx.idInstituicao, idsTurmas);
+                if (capaBlob || capaRemovida) {
+                    const nova = capaBlob ? await enviarCapa(ctx.idInstituicao, capaBlob) : null;
+                    await atualizarEvento(idEdicao, { capa_url: nova });
+                    await apagarCapa(capaAtual);          // só depois de gravar a nova
+                }
                 avisar('Alterações salvas!', 'ok');
             } else {
-                await criarEvento({
+                const idNovo = await criarEvento({
                     idInstituicao: ctx.idInstituicao, idTipo, nome, subtitulo, descricao, lembrete,
                     inicio: dataLocalParaISO(inicio), turmas: idsTurmas,
                 });
-                avisar('Evento criado!', 'ok');
+                let espera = 800;
+                if (capaBlob) {
+                    try {
+                        await atualizarEvento(idNovo, { capa_url: await enviarCapa(ctx.idInstituicao, capaBlob) });
+                        avisar('Evento criado!', 'ok');
+                    } catch (erro) {
+                        avisar('Evento criado, mas a capa não foi enviada. Edite o evento para tentar de novo.', 'erro');
+                        espera = 3000;
+                    }
+                } else avisar('Evento criado!', 'ok');
+                setTimeout(() => { location.href = DESTINO; }, espera);
+                return;
             }
             setTimeout(() => { location.href = DESTINO; }, 800);
         } catch (erro) {

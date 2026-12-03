@@ -19,6 +19,8 @@ const idParam = Number(params.get('id')) || null;
 const modoAluno = !!codigo;
 
 const ROTULO_NIVEL = { administrativo: 'Administrador', geral: 'Usuário' };
+// a função pública do banco devolve 'Administrativo' ou 'Geral'
+const ROTULO_PUBLICO = { Administrativo: 'Administrador', Geral: 'Usuário' };
 
 // ---------- utilidades ----------
 function fecharAoClicarFora(dialogo) {
@@ -86,7 +88,7 @@ async function iniciarAluno() {
     document.querySelectorAll('#menuLateral a').forEach((a) => {
         const alvo = a.getAttribute('href');
         if (alvo === 'painel.html') { a.textContent = 'Início'; a.href = `calendario.html?codigo=${encodeURIComponent(codigo)}`; }
-        else if (alvo === 'eventos.html') a.href = `eventos.html?codigo=${encodeURIComponent(codigo)}`;
+        else if (alvo === 'eventos.html') a.href = `eventos-aluno.html?codigo=${encodeURIComponent(codigo)}`;
         else a.closest('li').remove();
     });
 
@@ -97,7 +99,7 @@ async function iniciarAluno() {
     $('escolaNome').textContent = p?.unidade ?? 'Enhydra';
     if (!p) return aviso('Perfil não encontrado ou ainda sem eventos.');
 
-    preencher({ escola: p.unidade, nivel: p.nivel_acesso, nome: p.nome, email: p.email, cargo: p.cargo, avatar: p.avatar_url });
+    preencher({ escola: p.unidade, nivel: ROTULO_PUBLICO[p.nivel_acesso] ?? p.nivel_acesso, nome: p.nome, email: p.email, cargo: p.cargo, avatar: p.avatar_url });
     listaDeEventos([...evs].sort((a, b) => new Date(b.inicio) - new Date(a.inicio)), () => false);
 }
 

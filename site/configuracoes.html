@@ -5,21 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="css/menu.css">
   <link rel="stylesheet" href="css/style-configuracoes.css">
+  <link rel="stylesheet" href="css/escola.css">
+  <link rel="stylesheet" href="css/confirmar.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Stack+Sans+Headline:wght@200..700&display=swap" rel="stylesheet">
   <title>Configurações</title>
 
-  <script type="module">
-    import { sb } from './js/supabase.js'
-    // BACK-END AQUI FAVOR NAO MEXER OBG
-    // Mostrar os dados do usuário logado:
-    // window.mostrarUsuario({ nome, registro, cargo, email, foto, admin })
-    // Definir (lançar erro se falhar):
-    // window.alterarSenhaNoBanco = async ({ senhaAtual, novaSenha }) => { ... }
-    // window.alterarEmailNoBanco = async ({ email }) => { ... }
-    //   retornar { pendente: true } se o e-mail ainda precisar de confirmação
-  </script>
 </head>
 <body>
 
@@ -30,6 +22,14 @@
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
              stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
+      <div class="escola">
+        <button type="button" class="escola__botao" id="escolaBotao" aria-haspopup="true" aria-expanded="false" aria-label="Trocar de instituição">
+          <span class="navbar__marca" id="escolaNome">Carregando...</span>
+          <svg class="escola__seta" id="escolaSeta" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="escola__lista" id="escolaLista" hidden></ul>
+      </div>
     </div>
 
     <a href="perfil.html" class="navbar__perfil" aria-label="Meu perfil">
@@ -59,29 +59,6 @@
     </ul>
   </aside>
 
-  <script>
-    (function () {
-      var botao = document.getElementById("menuBotao");
-      var fundo = document.getElementById("menuFundo");
-      var gaveta = document.getElementById("menuLateral");
-      var fechar = document.getElementById("menuFechar");
-
-      function definir(aberto) {
-        gaveta.classList.toggle("aberto", aberto);
-        fundo.classList.toggle("aberto", aberto);
-        botao.setAttribute("aria-expanded", aberto);
-        document.body.style.overflow = aberto ? "hidden" : "";
-        if (aberto) fechar.focus(); else botao.focus();
-      }
-
-      botao.addEventListener("click", function () { definir(true); });
-      fechar.addEventListener("click", function () { definir(false); });
-      fundo.addEventListener("click", function () { definir(false); });
-      document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape" && gaveta.classList.contains("aberto")) definir(false);
-      });
-    })();
-  </script>
 
   <main class="config">
     <h1 class="oculto">Configurações</h1>
@@ -92,29 +69,21 @@
         <img id="verFoto" alt="Foto do usuário">
         <span class="identidade__selo" id="seloAdm" hidden>ADM</span>
       </div>
-      <p class="identidade__nome"><span id="verNome"></span> | <span id="verRegistro"></span></p>
+      <p class="identidade__nome"><span id="verNome"></span><span id="separadorRm" hidden> | </span><span id="verRegistro"></span></p>
       <p class="identidade__cargo" id="verCargo"></p>
     </header>
 
     <section class="bloco" aria-labelledby="tituloDados">
       <h2 id="tituloDados">Dados pessoais</h2>
       <p class="bloco__dado" id="verEmail"></p>
-
-
-      <!-- FUTURO (precisa do back-end): escolher quem vê o e-mail e o registro. -->
     </section>
 
     <section class="bloco" aria-labelledby="tituloAcesso">
       <h2 id="tituloAcesso">Acesso</h2>
       <button type="button" class="bloco__opcao" id="abrirSenha">Editar senha</button>
-      <button type="button" class="bloco__opcao" id="abrirEmail">Editar e-mail</button>
-      <!-- Linha reservada, como no protótipo. Trocar pelo dado ou opção definitiva. -->
-      <p class="bloco__dado">XXXXXXXXXX</p>
+      <button type="button" class="bloco__opcao" id="sair">Sair da conta</button>
 
       <p class="bloco__aviso" id="aviso" role="status"></p>
-
-      <!-- FUTURO (precisa do login): sair da conta, sair de todos os
-           aparelhos e verificação em duas etapas. -->
     </section>
 
     <section class="bloco" aria-labelledby="tituloNotificacoes">
@@ -145,23 +114,20 @@
         Mostrar eventos encerrados na página Eventos
         <input type="checkbox" id="prefEncerrados">
       </label>
-      <button type="button" class="bloco__opcao" id="exportarCalendario">Exportar eventos para o calendário (.ics)</button>
+      <button type="button" class="bloco__opcao" id="exportarCalendario">Exportar eventos da escola para o calendário (.ics)</button>
       <p class="bloco__aviso" id="avisoCalendario" role="status"></p>
     </section>
 
     <section class="bloco" aria-labelledby="tituloPrivacidade">
       <h2 id="tituloPrivacidade">Privacidade</h2>
-      <button type="button" class="bloco__opcao" id="baixarDados">Baixar dados salvos neste navegador</button>
-      <p class="bloco__nota">Inclui o perfil, os eventos e as preferências.</p>
+      <button type="button" class="bloco__opcao" id="baixarDados">Baixar meus dados</button>
+      <p class="bloco__nota">Inclui seu perfil, os eventos que você criou e as preferências deste aparelho.</p>
       <p class="bloco__aviso" id="avisoPrivacidade" role="status"></p>
-      <!-- FUTURO (precisa do back-end): pedir correção ou exclusão dos dados (LGPD). -->
     </section>
 
     <section class="bloco" id="blocoAdm" aria-labelledby="tituloAdm" hidden>
       <h2 id="tituloAdm">Administração</h2>
-      <a class="bloco__opcao" href="instituicao.html">Gerenciar administradores</a>
-      <!-- FUTURO (precisa do banco): histórico de quem criou, editou ou
-           excluiu eventos. Esconder este bloco NÃO protege os dados. -->
+      <a class="bloco__opcao" href="instituicao.html">Gerenciar usuários e turmas</a>
     </section>
 
     <section class="bloco" aria-labelledby="tituloContato">
@@ -195,26 +161,9 @@
         </div>
       </form>
     </dialog>
-
-    <!-- POP-UP: EDITAR E-MAIL -->
-    <dialog id="modalEmail" aria-labelledby="tituloEmail">
-      <form id="formEmail">
-        <h2 id="tituloEmail">Editar e-mail</h2>
-
-        <label for="novoEmail">Novo e-mail</label>
-        <input type="email" id="novoEmail" required maxlength="120" placeholder="exemplo@mail.com">
-
-        <p class="erro" id="erroEmail" role="alert"></p>
-
-        <div class="acoes">
-          <button type="button" class="btn btn-sec" data-fechar>Cancelar</button>
-          <button type="submit" class="btn btn-primario">Salvar</button>
-        </div>
-      </form>
-    </dialog>
   </main>
 
   <script src="js/utils.js"></script>
-  <script src="js/configuracoes.js"></script>
+  <script type="module" src="js/configuracoes.js"></script>
 </body>
 </html>

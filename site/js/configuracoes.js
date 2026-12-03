@@ -1,248 +1,184 @@
-const FOTO_PADRAO = "data:image/svg+xml;utf8," + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#c8c8d4"/><circle cx="50" cy="38" r="18" fill="#fff"/><ellipse cx="50" cy="95" rx="32" ry="26" fill="#fff"/></svg>');
+import { carregarContexto } from './contexto.js';
+import { sair } from './guarda.js';
+import { confirmar } from './confirmar.js';
+import { urlSegura } from './dom-seguro.js';
+import { listarMembros, listarCargos, listarEventos, alterarMinhaSenha } from './api.js';
 
-/* ================= DADOS DO USUÁRIO ================= */
-let usuario = {};
+const $ = (id) => document.getElementById(id);   // utils.js (classe global) também define $; aqui é local
+const FOTO_PADRAO = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#c8c8d4"/><circle cx="50" cy="38" r="18" fill="#fff"/><ellipse cx="50" cy="95" rx="32" ry="26" fill="#fff"/></svg>');
 
-function mostrarUsuario(dados) {
-  usuario = { ...usuario, ...dados };
-  $("verNome").textContent = usuario.nome || "";
-  $("verRegistro").textContent = usuario.registro || "";
-  $("verCargo").textContent = usuario.cargo || "";
-  $("verEmail").textContent = usuario.email || "";
-  $("seloAdm").hidden = !usuario.admin; // só visual: não dá permissão
-  $("blocoAdm").hidden = !usuario.admin;
-  $("verFoto").src = usuario.foto || FOTO_PADRAO;
-  $("navFoto").src = usuario.foto || FOTO_PADRAO;
-}
+/* ================= MENU LATERAL ================= */
+(function () {
+    const botao = $('menuBotao'), fundo = $('menuFundo'), gaveta = $('menuLateral'), fechar = $('menuFechar');
+    function definir(aberto) {
+        gaveta.classList.toggle('aberto', aberto);
+        fundo.classList.toggle('aberto', aberto);
+        botao.setAttribute('aria-expanded', aberto);
+        document.body.style.overflow = aberto ? 'hidden' : '';
+        (aberto ? fechar : botao).focus();
+    }
+    botao.addEventListener('click', () => definir(true));
+    fechar.addEventListener('click', () => definir(false));
+    fundo.addEventListener('click', () => definir(false));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && gaveta.classList.contains('aberto')) definir(false); });
+})();
 
-$("verFoto").addEventListener("error", () => { $("verFoto").src = FOTO_PADRAO; });
-
-// Cargo, e-mail e foto são os mesmos salvos pela página de perfil.
-// registro e admin são EXEMPLOS até o back-end chamar mostrarUsuario().
-mostrarUsuario({
-  nome: NOME_USUARIO,
-  registro: "XXXXX",
-  admin: true,
-  cargo: "Coordenador",
-  email: "miserinha@gmail.com",
-  foto: "outras/foto-teste.jpg",
-  ...lerJSON("perfilUsuario", {})
-});
-
-/* ================= POP-UPS ================= */
-// fecha só se o clique começar E terminar fora da caixa (igual ao perfil)
+/* ================= POP-UP DE SENHA ================= */
 function fecharAoClicarFora(dialogo) {
-  let comecouFora = false;
-  const fora = e => {
-    const r = dialogo.getBoundingClientRect();
-    return e.target === dialogo &&
-      (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
-  };
-  dialogo.addEventListener("pointerdown", e => { comecouFora = fora(e); });
-  dialogo.addEventListener("click", e => {
-    if (comecouFora && fora(e)) dialogo.close();
-    comecouFora = false;
-  });
+    let comecouFora = false;
+    const fora = (e) => {
+        const r = dialogo.getBoundingClientRect();
+        return e.target === dialogo && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
+    };
+    dialogo.addEventListener('pointerdown', (e) => { comecouFora = fora(e); });
+    dialogo.addEventListener('click', (e) => { if (comecouFora && fora(e)) dialogo.close(); comecouFora = false; });
 }
 
-[["modalSenha", "formSenha", "erroSenha"], ["modalEmail", "formEmail", "erroEmail"]]
-  .forEach(([modal, form, erro]) => {
-    fecharAoClicarFora($(modal));
-    $(modal).querySelector("[data-fechar]").addEventListener("click", () => $(modal).close());
-    // limpa os campos ao fechar, para a senha não ficar na página
-    $(modal).addEventListener("close", () => { $(form).reset(); $(erro).textContent = ""; });
-  });
+fecharAoClicarFora($('modalSenha'));
+$('modalSenha').querySelector('[data-fechar]').addEventListener('click', () => $('modalSenha').close());
+// limpa os campos ao fechar, para a senha não ficar na página
+$('modalSenha').addEventListener('close', () => { $('formSenha').reset(); $('erroSenha').textContent = ''; });
 
-$("abrirSenha").addEventListener("click", () => {
-  $("aviso").textContent = "";
-  $("modalSenha").showModal();
-});
+$('abrirSenha').addEventListener('click', () => { $('aviso').textContent = ''; $('modalSenha').showModal(); });
 
-$("abrirEmail").addEventListener("click", () => {
-  $("aviso").textContent = "";
-  $("novoEmail").value = usuario.email || "";
-  $("modalEmail").showModal();
-});
+$('formSenha').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const botao = $('formSenha').querySelector('[type=submit]');
+    if (botao.disabled) return;                      // evita envio duplo
+    const senhaAtual = $('senhaAtual').value, novaSenha = $('novaSenha').value;
+    const erro = (t) => { $('erroSenha').textContent = t; };
 
-// evita envio duplo enquanto espera o servidor
-async function enviar(form, erro, mensagemFalha, acao) {
-  const botao = $(form).querySelector("[type=submit]");
-  if (botao.disabled) return;
-  botao.disabled = true;
-  $(erro).textContent = "";
-  try {
-    await acao();
-  } catch (falha) {
-    console.error(falha);
-    $(erro).textContent = mensagemFalha;
-  } finally {
-    botao.disabled = false;
-  }
-}
+    if (!novaSenha.trim()) return erro('A senha não pode ter só espaços.');
+    if (novaSenha !== $('repetirSenha').value) return erro('As senhas novas não são iguais.');
+    if (novaSenha === senhaAtual) return erro('A nova senha precisa ser diferente da atual.');
 
-/* ----- Senha: NUNCA é salva no navegador ----- */
-$("formSenha").addEventListener("submit", e => {
-  e.preventDefault();
-  const senhaAtual = $("senhaAtual").value;
-  const novaSenha = $("novaSenha").value;
-
-  if (!novaSenha.trim()) {
-    $("erroSenha").textContent = "A senha não pode ter só espaços.";
-    return;
-  }
-  if (novaSenha !== $("repetirSenha").value) {
-    $("erroSenha").textContent = "As senhas novas não são iguais.";
-    return;
-  }
-  if (!window.alterarSenhaNoBanco) {
-    $("erroSenha").textContent = "A senha não foi alterada: o login ainda não está conectado.";
-    return;
-  }
-
-  enviar("formSenha", "erroSenha", "Não foi possível alterar a senha.", async () => {
-    await window.alterarSenhaNoBanco({ senhaAtual, novaSenha });
-    $("modalSenha").close();
-    $("aviso").textContent = "Senha alterada.";
-  });
-});
-
-/* ----- E-mail ----- */
-$("formEmail").addEventListener("submit", e => {
-  e.preventDefault();
-  const email = $("novoEmail").value.trim();
-
-  enviar("formEmail", "erroEmail", "Não foi possível alterar o e-mail.", async () => {
-    let resposta;
-    if (window.alterarEmailNoBanco) {
-      resposta = await window.alterarEmailNoBanco({ email });
-    } else if (!salvarJSON("perfilUsuario", { ...lerJSON("perfilUsuario", {}), email })) {
-      throw new Error("Falha ao gravar no localStorage");
+    botao.disabled = true; erro('');
+    try {
+        await alterarMinhaSenha(senhaAtual, novaSenha);   // a senha nunca é guardada no navegador
+        $('modalSenha').close();
+        $('aviso').textContent = 'Senha alterada.';
+    } catch (falha) {
+        erro(falha.message);
+    } finally {
+        botao.disabled = false;
     }
-    $("modalEmail").close();
-    if (resposta?.pendente) {
-      $("aviso").textContent = "Confirme o novo e-mail para concluir a alteração.";
-    } else {
-      mostrarUsuario({ email });
-      $("aviso").textContent = "E-mail alterado.";
-    }
-  });
 });
 
-/* ================= PREFERÊNCIAS ================= */
-// [id do campo, nome da preferência]
-const CAMPOS = [
-  ["prefLembrete", "lembreteHoras"],
-  ["prefOrdem", "ordem"],
-  ["prefEncerrados", "mostrarEncerrados"]
-];
+/* ================= SAIR DA CONTA ================= */
+$('sair').addEventListener('click', async () => {
+    const ok = await confirmar({
+        titulo: 'Sair da conta', texto: 'Você precisará entrar novamente para acessar o painel.',
+        rotuloConfirmar: 'Sair',
+    });
+    if (ok) await sair();
+});
+
+/* ================= PREFERÊNCIAS (só neste aparelho; utils.js) ================= */
+const CAMPOS = [['prefLembrete', 'lembreteHoras'], ['prefOrdem', 'ordem'], ['prefEncerrados', 'mostrarEncerrados']];
 
 function preencherPreferencias() {
-  const p = lerPreferencias();
-  CAMPOS.forEach(([id, chave]) => {
-    const campo = $(id);
-    if (campo.type === "checkbox") campo.checked = p[chave];
-    else campo.value = String(p[chave]);
-  });
+    const p = lerPreferencias();
+    CAMPOS.forEach(([id, chave]) => {
+        const campo = $(id);
+        if (campo.type === 'checkbox') campo.checked = p[chave]; else campo.value = String(p[chave]);
+    });
 }
-
 CAMPOS.forEach(([id, chave]) => {
-  $(id).addEventListener("change", e => {
-    const campo = e.target;
-    let valor = campo.type === "checkbox" ? campo.checked : campo.value;
-    if (chave === "lembreteHoras") valor = Number(valor);
-
-    if (salvarJSON("preferencias", { ...lerPreferencias(), [chave]: valor })) {
-      $("avisoPreferencias").textContent = "Preferência salva.";
-    } else {
-      preencherPreferencias(); // volta ao que está salvo de verdade
-      $("avisoPreferencias").textContent = "Não foi possível salvar a preferência.";
-    }
-  });
+    $(id).addEventListener('change', (e) => {
+        const campo = e.target;
+        let valor = campo.type === 'checkbox' ? campo.checked : campo.value;
+        if (chave === 'lembreteHoras') valor = Number(valor);
+        if (salvarJSON('preferencias', { ...lerPreferencias(), [chave]: valor })) {
+            $('avisoPreferencias').textContent = 'Preferência salva.';
+        } else {
+            preencherPreferencias();
+            $('avisoPreferencias').textContent = 'Não foi possível salvar a preferência.';
+        }
+    });
 });
-
 preencherPreferencias();
-window.addEventListener("pageshow", preencherPreferencias);
+window.addEventListener('pageshow', preencherPreferencias);
 
 /* ================= ARQUIVOS PARA BAIXAR ================= */
 function baixarArquivo(nome, conteudo, tipo) {
-  const url = URL.createObjectURL(new Blob([conteudo], { type: tipo }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = nome;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const url = URL.createObjectURL(new Blob([conteudo], { type: tipo }));
+    const link = document.createElement('a');
+    link.href = url; link.download = nome;
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/* ----- Calendário (.ics) ----- */
-const doisDigitos = n => String(n).padStart(2, "0");
-
+const doisDigitos = (n) => String(n).padStart(2, '0');
 function textoICS(texto) {
-  return String(texto || "")
-    .replace(/\\/g, "\\\\")
-    .replace(/;/g, "\;")
-    .replace(/,/g, "\\,")
-    .replace(/\r\n|\r|\n/g, "\\n");
+    return String(texto || '')
+        .replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r\n|\r|\n/g, '\\n');
 }
-
-// o formato pede linhas de no máximo 75 bytes; a continuação começa com espaço
+// linhas de no máximo 75 bytes; a continuação começa com espaço
 function quebrarLinha(linha) {
-  const codificador = new TextEncoder();
-  let saida = "", tamanho = 0;
-  for (const letra of linha) {
-    const bytes = codificador.encode(letra).length;
-    if (tamanho + bytes > 75) {
-      saida += "\r\n ";
-      tamanho = 1;
+    const cod = new TextEncoder();
+    let saida = '', tamanho = 0;
+    for (const letra of linha) {
+        const bytes = cod.encode(letra).length;
+        if (tamanho + bytes > 75) { saida += '\r\n '; tamanho = 1; }
+        saida += letra; tamanho += bytes;
     }
-    saida += letra;
-    tamanho += bytes;
-  }
-  return saida;
+    return saida;
 }
+const dataLocalICS = (d) => `${d.getFullYear()}${doisDigitos(d.getMonth() + 1)}${doisDigitos(d.getDate())}T${doisDigitos(d.getHours())}${doisDigitos(d.getMinutes())}00`;
 
-function dataLocalICS(d) {
-  return "" + d.getFullYear() + doisDigitos(d.getMonth() + 1) + doisDigitos(d.getDate()) +
-    "T" + doisDigitos(d.getHours()) + doisDigitos(d.getMinutes()) + "00";
+/* ================= INÍCIO ================= */
+const ctx = await carregarContexto();
+if (ctx) {
+    let membros = [], cargos = [], eventos = [];
+    try {
+        [membros, cargos, eventos] = await Promise.all([
+            listarMembros(ctx.idInstituicao), listarCargos(ctx.idInstituicao), listarEventos(ctx.idInstituicao),
+        ]);
+    } catch (e) { $('aviso').textContent = e.message; }
+
+    const eu = membros.find((m) => m.id_membro === ctx.atual.id_membro);
+    const cargo = cargos.find((c) => c.id_cargo === ctx.atual.id_cargo) ?? ctx.atual.cargo;
+    const admin = ctx.nivel === 'administrativo';          // só visual; quem protege é o banco
+
+    $('verNome').textContent = eu?.usuario?.nome || ctx.perfil.nome || '';
+    $('verRegistro').textContent = eu?.rm || '';
+    $('separadorRm').hidden = !eu?.rm;
+    $('verCargo').textContent = cargo?.nome || '';
+    $('verEmail').textContent = eu?.usuario?.email || ctx.user.email || '';
+    $('seloAdm').hidden = !admin;
+    $('blocoAdm').hidden = !admin;
+    const foto = $('verFoto');
+    foto.addEventListener('error', () => { if (foto.src !== FOTO_PADRAO) foto.src = FOTO_PADRAO; });
+    foto.src = (ctx.perfil.avatar_url && urlSegura(ctx.perfil.avatar_url)) || FOTO_PADRAO;
+
+    $('exportarCalendario').addEventListener('click', () => {
+        const validos = eventos.filter((ev) => !isNaN(new Date(ev.inicio)));
+        if (!validos.length) { $('avisoCalendario').textContent = 'Não há eventos para exportar.'; return; }
+        const carimbo = new Date().toISOString().replace(/[-:]|\.\d{3}/g, '');
+        const linhas = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Enhydra//PT-BR'];
+        validos.forEach((ev) => linhas.push(
+            'BEGIN:VEVENT', `UID:${ev.id_evento}@enhydra`, `DTSTAMP:${carimbo}`,
+            `DTSTART:${dataLocalICS(new Date(ev.inicio))}`,
+            `SUMMARY:${textoICS(ev.nome)}`, `DESCRIPTION:${textoICS(ev.descricao)}`, 'END:VEVENT'));
+        linhas.push('END:VCALENDAR');
+        baixarArquivo('eventos.ics', linhas.map(quebrarLinha).join('\r\n') + '\r\n', 'text/calendar;charset=utf-8');
+        $('avisoCalendario').textContent = validos.length + (validos.length === 1 ? ' evento no arquivo.' : ' eventos no arquivo.');
+    });
+
+    $('baixarDados').addEventListener('click', () => {
+        // só os dados da própria pessoa (os de outros usuários ficam de fora)
+        const dados = {
+            perfil: {
+                nome: eu?.usuario?.nome ?? null, email: eu?.usuario?.email ?? null, registro: eu?.rm ?? null,
+                cargo: cargo?.nome ?? null, instituicao: ctx.atual.instituicao?.nome ?? null,
+            },
+            eventos_criados: eventos.filter((e) => e.id_criador === ctx.atual.id_membro).map((e) => ({
+                titulo: e.nome, subtitulo: e.subtitulo, descricao: e.descricao, lembrete: e.lembrete, inicio: e.inicio,
+            })),
+            preferencias_deste_aparelho: lerPreferencias(),
+        };
+        baixarArquivo('meus-dados.json', JSON.stringify(dados, null, 2), 'application/json');
+        $('avisoPrivacidade').textContent = 'Arquivo gerado.';
+    });
 }
-
-$("exportarCalendario").addEventListener("click", () => {
-  const validos = lerJSON("eventos", []).filter(ev => !isNaN(new Date(ev.inicio)));
-  if (!validos.length) {
-    $("avisoCalendario").textContent = "Não há eventos para exportar.";
-    return;
-  }
-
-  const carimbo = new Date().toISOString().replace(/[-:]|\.\d{3}/g, "");
-  const linhas = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Site de eventos//PT-BR"];
-  validos.forEach(ev => {
-    linhas.push(
-      "BEGIN:VEVENT",
-      "UID:" + ev.id + "@eventos.local",
-      "DTSTAMP:" + carimbo,
-      "DTSTART:" + dataLocalICS(new Date(ev.inicio)),
-      "SUMMARY:" + textoICS(ev.titulo),
-      "DESCRIPTION:" + textoICS(ev.descricao),
-      "END:VEVENT"
-    );
-  });
-  linhas.push("END:VCALENDAR");
-
-  baixarArquivo("eventos.ics", linhas.map(quebrarLinha).join("\r\n") + "\r\n", "text/calendar;charset=utf-8");
-  $("avisoCalendario").textContent =
-    validos.length + (validos.length === 1 ? " evento no arquivo." : " eventos no arquivo.");
-});
-
-/* ----- Meus dados ----- */
-$("baixarDados").addEventListener("click", () => {
-  // a lista de administradores fica de fora: são dados de outras pessoas
-  const dados = {
-    perfil: lerJSON("perfilUsuario", {}),
-    eventos: lerJSON("eventos", []),
-    preferencias: lerPreferencias()
-  };
-  baixarArquivo("meus-dados.json", JSON.stringify(dados, null, 2), "application/json");
-  $("avisoPrivacidade").textContent = "Arquivo gerado.";
-});

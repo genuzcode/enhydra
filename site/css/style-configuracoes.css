@@ -214,3 +214,6 @@ dialog .btn:disabled { opacity: .6; cursor: wait; transform: none; }
 @media (max-width: 600px) {
   .config { padding: 32px 16px 48px; }
 }
+
+#sair { color: #c0392b; font-weight: 600; }
+#sair:hover { color: #962d22; }

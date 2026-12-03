@@ -140,7 +140,7 @@ export async function listarEventos(idInstituicao) {
     const [eventos, vinculos] = await Promise.all([
         exec(
             sb.from('evento_escopo')
-              .select('id_evento, nome, subtitulo, descricao, lembrete, id_tipo, inicio, id_criador, para_toda_escola')
+              .select('id_evento, nome, subtitulo, descricao, lembrete, id_tipo, inicio, id_criador, para_toda_escola, capa_url')
               .eq('id_instituicao', idInstituicao)
               .order('inicio')
         ),
@@ -170,7 +170,7 @@ export const criarEvento = (e) =>
         p_turmas: e.turmas ?? [],
     }));
 
-// campos permitidos: nome, subtitulo, descricao, lembrete, id_tipo, inicio
+// campos permitidos: nome, subtitulo, descricao, lembrete, id_tipo, inicio, capa_url
 export async function atualizarEvento(idEvento, campos) {
     const linhas = await exec(sb.from('evento').update(campos).eq('id_evento', idEvento).select('id_evento'));
     return exigirLinhas(linhas, 'Você só pode editar os eventos que criou.');
@@ -200,8 +200,35 @@ export async function trocarTurmasDoEvento(idEvento, idInstituicao, novas) {
 }
 
 export async function apagarEvento(idEvento) {
+    const antes = await exec(sb.from('evento').select('capa_url').eq('id_evento', idEvento));
     const linhas = await exec(sb.from('evento').delete().eq('id_evento', idEvento).select('id_evento'));
-    return exigirLinhas(linhas, 'Você só pode apagar os eventos que criou.');
+    exigirLinhas(linhas, 'Você só pode apagar os eventos que criou.');
+    await apagarCapa(antes[0]?.capa_url);      // evento já apagado: o arquivo não pode ficar órfão
+    return linhas;
+}
+
+// ---------------------------------------------------------------------
+// Capa do evento (Supabase Storage, bucket "capas", pasta <id_instituicao>/)
+// ---------------------------------------------------------------------
+export async function enviarCapa(idInstituicao, blob) {
+    const caminho = `${idInstituicao}/${crypto.randomUUID()}.jpg`;
+    const { error } = await sb.storage.from('capas').upload(caminho, blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
+    if (error) {
+        console.error('[storage]', error.message);
+        throw new Error('Não foi possível enviar a imagem de capa. Tente novamente.');
+    }
+    return sb.storage.from('capas').getPublicUrl(caminho).data.publicUrl;
+}
+
+// Melhor esforço: se falhar, só sobra um arquivo solto (não quebra nada na tela).
+export async function apagarCapa(url) {
+    if (!url) return;
+    const marca = '/capas/';
+    const i = url.indexOf(marca);
+    if (i < 0) return;
+    const caminho = decodeURIComponent(url.slice(i + marca.length).split('?')[0]);
+    const { error } = await sb.storage.from('capas').remove([caminho]);
+    if (error) console.error('[storage]', error.message);
 }
 
 // ---------------------------------------------------------------------
@@ -302,4 +329,23 @@ export async function enviarAvatar(blob) {
     }
     const { data } = sb.storage.from('avatares').getPublicUrl(caminho);
     return `${data.publicUrl}?v=${Date.now()}`;
+}
+
+// ---------------------------------------------------------------------
+// Senha: confere a atual (entrando de novo) e só então grava a nova.
+// ---------------------------------------------------------------------
+export async function alterarMinhaSenha(senhaAtual, novaSenha) {
+    const { data: { user } } = await sb.auth.getUser();
+    const { error: erroAtual } = await sb.auth.signInWithPassword({ email: user.email, password: senhaAtual });
+    if (erroAtual) {
+        if (erroAtual.status === 429) throw new Error('Muitas tentativas. Aguarde alguns minutos e tente de novo.');
+        throw new Error('Senha atual incorreta.');
+    }
+    const { error } = await sb.auth.updateUser({ password: novaSenha });
+    if (error) {
+        console.error('[auth]', error.code, error.message);
+        if (error.code === 'same_password') throw new Error('A nova senha precisa ser diferente da atual.');
+        if (error.code === 'weak_password') throw new Error('Senha fraca. Use uma senha mais forte.');
+        throw new Error('Não foi possível alterar a senha. Tente novamente.');
+    }
 }
