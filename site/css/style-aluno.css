@@ -68,14 +68,16 @@ body {
 }
 
 .input-wrapper input {
-    background: #ffffff59 ;
+    background: #ffffff2d;
     border: 1px solid #e2e8f0;
-    padding: 24px 16px 8px 16px;
-    color: #000000;
-    font-size: 16px;
-    transition: all 0.2s ease;
     width: 50%;
-    align-content: center;
+    height: 52px;              /* mantém a altura da caixinha */
+    padding: 0 16px;           /* centraliza o texto na vertical */
+    text-align: center;        /* centraliza na horizontal */
+    color: #FFFFFF;            /* texto branco */
+    font-size: 22px;           /* texto maior */
+    font-weight: 600;
+    transition: all 0.2s ease;
     outline: no;
     box-sizing: border-box;
     border-radius: 4px;
