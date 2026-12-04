@@ -139,18 +139,50 @@ a:hover {
         height: 267px;
     }
 
-    nav {
-        font-size: 20px;
-        margin-top: 5px;
-    }
-
-    a:hover {
-        font-size: 22px;
-    }
-
     h6 {
         margin-top: 1px;
         font-size: 10px;
     }
     
+}
+
+/* Menu no celular: grade 2x2 */
+@media (max-width: 600px) {
+
+    main {
+        width: 100%;
+        padding: 0 16px;
+        box-sizing: border-box;
+    }
+
+    nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0;
+        max-width: 370px;
+        margin: 20px auto 0;
+        font-size: 0; /* esconde os separadores "|" */
+    }
+
+    nav a,
+    nav a:hover {
+        display: flex;
+        flex: 0 0 calc(50% - 10px); /* dois links por linha */
+        margin: 5px;
+        box-sizing: border-box;
+        justify-content: center;
+        align-items: center;
+        min-height: 44px; /* área confortável para o toque */
+        padding: 4px 8px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 8px;
+        font-size: clamp(14px, 4.5vw, 18px);
+        text-decoration: none;
+    }
+
+    nav a:hover,
+    nav a:active {
+        background: rgba(255, 255, 255, 0.1);
+    }
 }
